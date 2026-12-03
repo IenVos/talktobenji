@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { notFound } from "next/navigation";
@@ -6,6 +6,12 @@ import { GedenkplekLive } from "@/components/gedenkplek/GedenkplekLive";
 
 // Altijd vers controleren of de plek bestaat; de weergave zelf is reactief (client).
 export const dynamic = "force-dynamic";
+
+// Browserbalk in de kleur van de lucht, zodat de bovenkant op de telefoon
+// met de pagina versmelt (zo min mogelijk "chrome" boven de plek).
+export const viewport: Viewport = {
+  themeColor: "#32507d",
+};
 
 type Props = {
   params: { slug: string };
@@ -29,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${plek.naam} — gedenkplek`,
       url: `https://www.talktobenji.com/${plek.slug}`,
       siteName: "Talk To Benji",
-      images: plek.fotoUrl ? [{ url: plek.fotoUrl }] : undefined,
+      // og:image komt uit app/[slug]/opengraph-image.tsx: de lucht met de foto.
       type: "profile",
     },
   };
