@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { HartLoslaten } from "./HartLoslaten";
 
 /** Warme, humanistische serif voor naam/datums/herinnering. Keepsake-gevoel. */
@@ -62,22 +62,29 @@ function sterPositie(i: number) {
     left: 5 + fx * 90, // 5–95%
     top: 5 + fy * 66, // 5–71% van de lucht
     size: 7 + Math.round(fx * 7), // 7–14px
-    dur: 2.4 + fx * 2.8, // twinkel-duur 2.4–5.2s
-    delay: fy * 3, // 0–3s versprongen
+    // Drie duidelijk verschillende twinkel-ritmes, zodat de sterren
+    // zichtbaar wisselend van elkaar flikkeren (niet synchroon).
+    dur: 2.6 + (i % 3) * 0.7 + fx * 1.1, // ~2.6–5.0s, in 3 groepen
+    delay: (i % 3) * 1.2 + fy * 1.1, // 3 fasen ~1.2s uit elkaar + jitter
   };
 }
 
 /** De lucht met twinkelende sterretjes: één per losgelaten hartje. */
 function Sterrenhemel({ aantal }: { aantal: number }) {
   const n = Math.min(Math.max(aantal, 0), 80);
+  // Sterren die er bij het laden al waren, verschijnen zacht. Elk NIEUW
+  // losgelaten hartje laat zijn sterretje vanuit de foto omhoog lopen en
+  // zich op de lucht verdelen.
+  const [basis] = useState(n);
   return (
     <div className="gp-sterren" aria-hidden="true">
       {Array.from({ length: n }, (_, i) => {
         const p = sterPositie(i);
+        const nieuw = i >= basis;
         return (
           <span
             key={i}
-            className="gp-ster"
+            className={nieuw ? "gp-ster gp-ster--vlieg" : "gp-ster"}
             style={
               {
                 left: `${p.left}%`,
@@ -86,13 +93,15 @@ function Sterrenhemel({ aantal }: { aantal: number }) {
                 height: p.size,
                 ["--tw-dur" as any]: `${p.dur}s`,
                 ["--tw-delay" as any]: `${p.delay}s`,
+                ["--eind-left" as any]: `${p.left}%`,
+                ["--eind-top" as any]: `${p.top}%`,
               } as React.CSSProperties
             }
           >
             <svg viewBox="0 0 24 24" width="100%" height="100%">
               <path
                 d="M12 2.5 L13.7 10.3 L21.5 12 L13.7 13.7 L12 21.5 L10.3 13.7 L2.5 12 L10.3 10.3 Z"
-                fill="#fffdf2"
+                fill="#fffdf4"
               />
             </svg>
           </span>
@@ -111,23 +120,50 @@ function Sterrenhemel({ aantal }: { aantal: number }) {
           filter: drop-shadow(0 0 3px rgba(255, 250, 230, 0.9));
           opacity: 0;
           animation-name: gp-ster-in, gp-ster-tw;
-          animation-duration: 0.8s, var(--tw-dur);
+          animation-duration: 1.3s, var(--tw-dur);
           animation-timing-function: ease-out, ease-in-out;
           animation-iteration-count: 1, infinite;
           animation-fill-mode: both, none;
-          animation-delay: 0s, calc(0.8s + var(--tw-delay));
+          animation-delay: 0s, calc(1.3s + var(--tw-delay));
         }
         @keyframes gp-ster-in {
           0% {
             opacity: 0;
-            transform: translate(-50%, calc(-50% + 30px)) scale(0.2) rotate(-20deg);
+            transform: translate(-50%, calc(-50% + 150px)) scale(0.15) rotate(-25deg);
           }
-          70% {
+          30% {
             opacity: 1;
-            transform: translate(-50%, -50%) scale(1.3) rotate(4deg);
+            transform: translate(-50%, calc(-50% + 80px)) scale(0.8) rotate(-10deg);
+          }
+          72% {
+            opacity: 1;
+            transform: translate(-50%, calc(-50% - 6px)) scale(1.3) rotate(5deg);
           }
           100% {
             opacity: 0.9;
+            transform: translate(-50%, -50%) scale(1) rotate(0deg);
+          }
+        }
+        /* Nieuw sterretje: loopt vanuit de foto omhoog naar zijn plek. */
+        .gp-ster--vlieg {
+          animation-name: gp-ster-vlieg, gp-ster-tw;
+          animation-duration: 1.7s, var(--tw-dur);
+          animation-delay: 0s, calc(1.7s + var(--tw-delay));
+        }
+        @keyframes gp-ster-vlieg {
+          0% {
+            opacity: 0;
+            left: 50%;
+            top: var(--foto-top, 75%);
+            transform: translate(-50%, -50%) scale(0.1) rotate(-15deg);
+          }
+          18% {
+            opacity: 1;
+          }
+          100% {
+            opacity: 0.9;
+            left: var(--eind-left);
+            top: var(--eind-top);
             transform: translate(-50%, -50%) scale(1) rotate(0deg);
           }
         }
@@ -181,6 +217,7 @@ export function GedenkplekView({
   onVerwijder,
   onVerwijderPlek,
   onHoofdfotoWijzig,
+  onHerinneringWijzig,
 }: {
   data: GedenkplekData;
   onHartje?: () => Promise<void> | void;
@@ -190,6 +227,7 @@ export function GedenkplekView({
   onVerwijder?: (id: string) => Promise<void> | void;
   onVerwijderPlek?: () => Promise<void> | void;
   onHoofdfotoWijzig?: (foto: File) => Promise<void> | void;
+  onHerinneringWijzig?: (tekst: string) => Promise<void> | void;
 }) {
   const [bNaam, setBNaam] = useState("");
   const [bTekst, setBTekst] = useState("");
@@ -201,13 +239,27 @@ export function GedenkplekView({
   const [fotoGroot, setFotoGroot] = useState(false);
   const hoofdfotoInput = useRef<HTMLInputElement>(null);
 
-  // Aantal losgelaten hartjes = aantal sterretjes aan de hemel. Optimistisch
-  // ophogen bij een tik; de server-telling (reactief) haalt het in.
+  // Aantal losgelaten hartjes = aantal sterretjes aan de hemel. Het sterretje
+  // verschijnt pas nadat het opgestegen hartje achter de foto is verdwenen,
+  // loopt dan omhoog en verdeelt zich over de lucht.
   const [hartCount, setHartCount] = useState(data.kaarsjesCount);
-  useEffect(() => {
-    setHartCount((c) => Math.max(c, data.kaarsjesCount));
-  }, [data.kaarsjesCount]);
   const berichtFotoInput = useRef<HTMLInputElement>(null);
+
+  // Maker kan de herinnering/quote-tekst aanpassen.
+  const [herEdit, setHerEdit] = useState(false);
+  const [herTekst, setHerTekst] = useState(data.herinnering ?? "");
+  const [herBezig, setHerBezig] = useState(false);
+
+  async function bewaarHerinnering() {
+    if (!onHerinneringWijzig) return;
+    setHerBezig(true);
+    try {
+      await onHerinneringWijzig(herTekst.trim());
+      setHerEdit(false);
+    } finally {
+      setHerBezig(false);
+    }
+  }
 
   const wachtend = beheer ? data.berichten.filter((b) => b.goedgekeurd === false) : [];
   const zichtbaar = data.berichten.filter((b) => b.goedgekeurd !== false);
@@ -281,18 +333,18 @@ export function GedenkplekView({
     <div className="gp-page min-h-screen w-full md:flex md:justify-center md:py-10 md:px-4">
       <div className="gp-root relative w-full max-w-[460px] pb-16 md:overflow-hidden md:rounded-[2.75rem] md:border md:border-stone-200/70 md:shadow-[0_22px_70px_rgba(80,90,110,0.2)]">
         {/* Hero: zachte lucht als sfeerachtergrond + portret in cirkel */}
-        <div className="relative h-[244px] w-full overflow-hidden">
+        <div className="relative h-[300px] w-full overflow-hidden">
           <div className="gp-sky absolute inset-0" />
           <div className="gp-cloud gp-cloud--1" />
           <div className="gp-cloud gp-cloud--2" />
           <div className="gp-cloud gp-cloud--3" />
           {/* elk losgelaten hartje is een sterretje dat blijft twinkelen */}
           <Sterrenhemel aantal={hartCount} />
-          {/* vloeiend naar de warme achtergrond eronder */}
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#faf7f2]" />
+          {/* zachte, vervaagde wolkenbank: de lucht lost onderin op als mist */}
+          <div className="gp-mist" aria-hidden="true" />
         </div>
 
-        <div className="relative z-10 -mt-24 px-6 text-center">
+        <div className="relative z-10 -mt-[152px] px-6 text-center">
           <button
             type="button"
             onClick={() => setFotoGroot(true)}
@@ -340,23 +392,102 @@ export function GedenkplekView({
           )}
         </div>
 
-        {/* Herinnering */}
-        {data.herinnering && (
+        {/* Herinnering (de maker kan de tekst aanpassen) */}
+        {(data.herinnering || (beheer && onHerinneringWijzig)) && (
           <div className="mt-8 px-6">
-            <div className="relative rounded-2xl bg-white/70 px-6 py-7 shadow-[0_2px_20px_rgba(120,100,70,0.08)] ring-1 ring-stone-100">
-              <span
-                style={serif}
-                className="pointer-events-none absolute left-3 top-1 select-none text-5xl text-amber-200"
+            {herEdit ? (
+              <div className="rounded-2xl bg-white/80 px-5 py-5 shadow-[0_2px_20px_rgba(120,100,70,0.08)] ring-1 ring-stone-100">
+                <textarea
+                  value={herTekst}
+                  onChange={(e) => setHerTekst(e.target.value)}
+                  rows={5}
+                  placeholder="Een paar woorden ter herinnering…"
+                  style={serif}
+                  className="w-full resize-none rounded-xl border border-stone-200 bg-white px-4 py-3 text-center text-[16px] italic leading-[1.7] text-stone-600 outline-none focus:border-[#6aa9d6]"
+                />
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={bewaarHerinnering}
+                    disabled={herBezig}
+                    className="flex-1 rounded-lg bg-[#6aa9d6] px-3 py-2 text-[13px] font-medium text-white transition hover:bg-[#5a97c4] disabled:opacity-70"
+                  >
+                    {herBezig ? "Bewaren…" : "Bewaren"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHerTekst(data.herinnering ?? "");
+                      setHerEdit(false);
+                    }}
+                    className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-[13px] text-stone-500 transition hover:bg-stone-50"
+                  >
+                    Annuleren
+                  </button>
+                </div>
+              </div>
+            ) : data.herinnering ? (
+              <div className="relative rounded-2xl bg-white/70 px-6 py-7 shadow-[0_2px_20px_rgba(120,100,70,0.08)] ring-1 ring-stone-100">
+                <span
+                  style={serif}
+                  className="pointer-events-none absolute left-3 top-1 select-none text-5xl text-amber-200"
+                >
+                  &ldquo;
+                </span>
+                <p
+                  style={serif}
+                  className="relative whitespace-pre-line text-center text-[17px] italic leading-[1.8] text-stone-600"
+                >
+                  {data.herinnering}
+                </p>
+                {beheer && onHerinneringWijzig && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHerTekst(data.herinnering ?? "");
+                      setHerEdit(true);
+                    }}
+                    aria-label="Herinnering aanpassen"
+                    className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-stone-400 shadow-sm transition hover:text-[#6aa9d6]"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-3.5 w-3.5"
+                    >
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setHerTekst("");
+                  setHerEdit(true);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-stone-300 bg-white/40 px-6 py-6 text-[14px] text-stone-400 transition hover:border-[#6aa9d6] hover:text-[#6aa9d6]"
               >
-                &ldquo;
-              </span>
-              <p
-                style={serif}
-                className="relative whitespace-pre-line text-center text-[17px] italic leading-[1.8] text-stone-600"
-              >
-                {data.herinnering}
-              </p>
-            </div>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+                Een herinnering toevoegen
+              </button>
+            )}
           </div>
         )}
 
@@ -365,8 +496,10 @@ export function GedenkplekView({
           <HartLoslaten
             count={hartCount}
             onLosgelaten={() => {
-              setHartCount((c) => c + 1);
-              return onHartje?.();
+              const p = onHartje?.();
+              // Sterretje pas tonen als het hartje achter de foto is verdwenen.
+              window.setTimeout(() => setHartCount((c) => c + 1), 2200);
+              return p;
             }}
           />
         </div>
@@ -666,46 +799,84 @@ export function GedenkplekView({
         .gp-sky {
           background: linear-gradient(
             180deg,
-            #8ebbe8 0%,
-            #a7cbee 32%,
-            #c7def2 60%,
-            #e4eef1 85%,
+            #32507d 0%,
+            #3d5c8a 18%,
+            #507aa6 36%,
+            #6b90b9 52%,
+            #86a7cc 66%,
+            #9fbdd8 76%,
+            #b5cce1 84%,
+            #cbdbe9 90%,
+            #dde8ef 94%,
+            #e9eef1 97%,
+            #f3f2ef 99%,
             #faf7f2 100%
           );
+        }
+        /* Vervaagde wolken-/mistbank onderin: de lucht lost zacht op. */
+        .gp-mist {
+          position: absolute;
+          left: -15%;
+          right: -15%;
+          bottom: -24px;
+          height: 160px;
+          pointer-events: none;
+          background: radial-gradient(
+              58% 82% at 28% 100%,
+              rgba(250, 247, 242, 0.95),
+              rgba(250, 247, 242, 0) 72%
+            ),
+            radial-gradient(
+              56% 78% at 70% 100%,
+              rgba(250, 247, 242, 0.9),
+              rgba(250, 247, 242, 0) 72%
+            ),
+            radial-gradient(
+              50% 70% at 50% 100%,
+              rgba(250, 247, 242, 0.92),
+              rgba(250, 247, 242, 0) 74%
+            ),
+            linear-gradient(
+              180deg,
+              rgba(250, 247, 242, 0) 0%,
+              rgba(250, 247, 242, 0.55) 62%,
+              rgba(250, 247, 242, 0.92) 100%
+            );
+          filter: blur(16px);
         }
         .gp-cloud {
           position: absolute;
           border-radius: 50%;
           background: radial-gradient(
             ellipse at center,
-            rgba(255, 255, 255, 0.9) 0%,
-            rgba(255, 255, 255, 0.5) 45%,
-            rgba(255, 255, 255, 0) 72%
+            rgba(176, 207, 234, 0.7) 0%,
+            rgba(176, 207, 234, 0.38) 45%,
+            rgba(176, 207, 234, 0) 72%
           );
-          filter: blur(7px);
+          filter: blur(8px);
           pointer-events: none;
           animation: gp-drijf 32s ease-in-out infinite alternate;
         }
         .gp-cloud--1 {
-          top: 26px;
+          top: 96px;
           left: -30px;
           width: 200px;
-          height: 72px;
+          height: 66px;
         }
         .gp-cloud--2 {
-          top: 72px;
+          top: 134px;
           right: -20px;
           width: 168px;
-          height: 60px;
+          height: 56px;
           opacity: 0.85;
           animation-duration: 40s;
           animation-direction: alternate-reverse;
         }
         .gp-cloud--3 {
-          top: 128px;
+          top: 118px;
           left: 48px;
           width: 150px;
-          height: 48px;
+          height: 46px;
           opacity: 0.6;
           animation-duration: 46s;
         }

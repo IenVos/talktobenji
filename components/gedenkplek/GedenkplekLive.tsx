@@ -54,6 +54,7 @@ export function GedenkplekLive({
   const verwijderPlek = useMutation(api.gedenkplekken.verwijderPlek);
   const genUpload = useMutation(api.gedenkplekken.generateUploadUrl);
   const wijzigHoofdfoto = useMutation(api.gedenkplekken.wijzigHoofdfoto);
+  const wijzigHerinnering = useMutation(api.gedenkplekken.wijzigHerinnering);
 
   async function uploadFoto(file: File): Promise<string> {
     const blob = await fotoVerkleinen(file);
@@ -107,6 +108,9 @@ export function GedenkplekLive({
       onHoofdfotoWijzig={async (foto) => {
         const id = (await uploadFoto(foto)) as any;
         await wijzigHoofdfoto({ slug, sleutel: sleutel!, hoofdfotoStorageId: id });
+      }}
+      onHerinneringWijzig={async (tekst) => {
+        await wijzigHerinnering({ slug, sleutel: sleutel!, herinnering: tekst });
       }}
       onKeur={async (id) => {
         await keurGoed({ berichtId: id as any, sleutel: sleutel! });

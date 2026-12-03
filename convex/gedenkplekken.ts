@@ -290,6 +290,24 @@ export const wijzigHoofdfoto = mutation({
   },
 });
 
+/** Maker wijzigt de herinnering/quote-tekst (inline, via de sleutel). */
+export const wijzigHerinnering = mutation({
+  args: {
+    slug: v.string(),
+    sleutel: v.string(),
+    herinnering: v.string(),
+  },
+  handler: async (ctx, { slug, sleutel, herinnering }) => {
+    const plek = await ctx.db
+      .query("gedenkplekken")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .first();
+    if (!plek || plek.beheertoken !== sleutel) throw new Error("Geen toegang");
+    await ctx.db.patch(plek._id, { herinnering: herinnering.trim() });
+    return { ok: true };
+  },
+});
+
 /** Maker verwijdert de héle plek (incl. herinneringen en foto's). Via de sleutel. */
 export const verwijderPlek = mutation({
   args: { slug: v.string(), sleutel: v.string() },
