@@ -259,6 +259,10 @@ export function GedenkplekView({
   const [herTekst, setHerTekst] = useState(data.herinnering ?? "");
   const [herBezig, setHerBezig] = useState(false);
 
+  // Plek verwijderen: kleine prullenbak + eigen bevestig-popup.
+  const [bevestigVerwijder, setBevestigVerwijder] = useState(false);
+  const [verwijderBezig, setVerwijderBezig] = useState(false);
+
   async function bewaarHerinnering() {
     if (!onHerinneringWijzig) return;
     setHerBezig(true);
@@ -674,7 +678,7 @@ export function GedenkplekView({
         {/* Afsluiter: logo onderaan, leidt naar het zelf maken van een gedenkplek */}
         <div className="mt-14 flex flex-col items-center">
           <p className="text-center text-[11px] tracking-wide text-stone-300">
-            Met zorg gemaakt op Talk To Benji
+            Met zorg gemaakt op
           </p>
           <a
             href="/gedenkplek"
@@ -692,24 +696,94 @@ export function GedenkplekView({
           </a>
         </div>
 
-        {/* Beheer: plek verwijderen (helemaal onderaan, onopvallend) */}
+        {/* Beheer: plek verwijderen (kleine prullenbak rechtsonder) */}
         {beheer && onVerwijderPlek && (
-          <div className="mt-10 px-6 text-center">
+          <div className="mt-8 flex justify-end px-6">
             <button
               type="button"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    "Weet je zeker dat je deze gedenkplek verwijdert? Dit kan niet ongedaan worden gemaakt."
-                  )
-                ) {
-                  void onVerwijderPlek();
-                }
-              }}
-              className="text-[12px] text-stone-400 underline transition hover:text-rose-500"
+              onClick={() => setBevestigVerwijder(true)}
+              aria-label="Deze gedenkplek verwijderen"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-stone-300 transition hover:bg-rose-50 hover:text-rose-500"
             >
-              Deze gedenkplek verwijderen
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+              >
+                <path d="M3 6h18" />
+                <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </svg>
             </button>
+          </div>
+        )}
+
+        {/* Bevestig-popup voor het verwijderen van de plek */}
+        {bevestigVerwijder && onVerwijderPlek && (
+          <div
+            onClick={() => !verwijderBezig && setBevestigVerwijder(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6 backdrop-blur-sm"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xs rounded-2xl bg-white p-6 text-center shadow-2xl"
+            >
+              <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-rose-50 text-rose-500">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                >
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                </svg>
+              </div>
+              <p style={serif} className="text-[18px] text-stone-800">
+                Gedenkplek verwijderen?
+              </p>
+              <p className="mt-2 text-[13px] leading-relaxed text-stone-500">
+                Dit kan niet ongedaan worden gemaakt. De naam komt daarna weer
+                vrij.
+              </p>
+              <div className="mt-5 flex gap-2">
+                <button
+                  type="button"
+                  disabled={verwijderBezig}
+                  onClick={async () => {
+                    setVerwijderBezig(true);
+                    try {
+                      await onVerwijderPlek();
+                    } finally {
+                      setVerwijderBezig(false);
+                    }
+                  }}
+                  className="flex-1 rounded-lg bg-rose-500 px-3 py-2.5 text-[14px] font-medium text-white transition hover:bg-rose-600 disabled:opacity-70"
+                >
+                  {verwijderBezig ? "Verwijderen…" : "Verwijderen"}
+                </button>
+                <button
+                  type="button"
+                  disabled={verwijderBezig}
+                  onClick={() => setBevestigVerwijder(false)}
+                  className="flex-1 rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[14px] text-stone-600 transition hover:bg-stone-50 disabled:opacity-70"
+                >
+                  Annuleren
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
