@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HartLoslaten } from "./HartLoslaten";
 
 /** Warme, humanistische serif voor naam/datums/herinnering. Keepsake-gevoel. */
@@ -263,6 +263,18 @@ export function GedenkplekView({
   const [bevestigVerwijder, setBevestigVerwijder] = useState(false);
   const [verwijderBezig, setVerwijderBezig] = useState(false);
 
+  // Delen: schone publieke URL + knoppen. Client-side bepaald (geen SSR-mismatch).
+  const [deelUrl, setDeelUrl] = useState("");
+  const [kanNatiefDelen, setKanNatiefDelen] = useState(false);
+  const [linkGekopieerd, setLinkGekopieerd] = useState(false);
+  useEffect(() => {
+    const url = data.slug
+      ? `${window.location.origin}/${data.slug}`
+      : window.location.href.split("?")[0];
+    setDeelUrl(url); // nooit de beheersleutel meedelen
+    setKanNatiefDelen(typeof navigator !== "undefined" && !!navigator.share);
+  }, [data.slug]);
+
   async function bewaarHerinnering() {
     if (!onHerinneringWijzig) return;
     setHerBezig(true);
@@ -320,27 +332,33 @@ export function GedenkplekView({
     }
   }
 
-  async function deel() {
-    // Altijd de schone publieke URL delen, nooit de beheersleutel.
-    const url =
-      typeof window !== "undefined"
-        ? data.slug
-          ? `${window.location.origin}/${data.slug}`
-          : window.location.href.split("?")[0]
-        : "";
+  async function kopieerLink() {
+    try {
+      await navigator.clipboard.writeText(deelUrl);
+      setLinkGekopieerd(true);
+      setTimeout(() => setLinkGekopieerd(false), 2000);
+    } catch {
+      /* klembord geblokkeerd: niets doen */
+    }
+  }
+
+  async function deelNatief() {
     try {
       if (navigator.share) {
         await navigator.share({
           title: `Gedenkplek voor ${data.naam}`,
-          url,
+          url: deelUrl,
         });
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(url);
       }
     } catch {
       /* gebruiker annuleerde: niets doen */
     }
   }
+
+  const deelTekst = `Een plek om ${data.naam} te herinneren`;
+  const waHref = `https://wa.me/?text=${encodeURIComponent(`${deelTekst} ${deelUrl}`)}`;
+  const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(deelUrl)}`;
+  const mailHref = `mailto:?subject=${encodeURIComponent(`Gedenkplek voor ${data.naam}`)}&body=${encodeURIComponent(`${deelTekst}:\n${deelUrl}`)}`;
 
   return (
     <div className="gp-page min-h-screen w-full md:flex md:justify-center md:py-10 md:px-4">
@@ -664,15 +682,108 @@ export function GedenkplekView({
           </div>
         </div>
 
-        {/* Deelknop */}
+        {/* Delen: directe knoppen + (op telefoon) het OS-deelvenster voor de rest */}
         <div className="mt-12 px-6">
-          <button
-            type="button"
-            onClick={deel}
-            className="w-full rounded-full border border-stone-200 bg-white/60 px-6 py-3.5 text-sm font-medium text-[#6aa9d6] shadow-sm transition hover:bg-white active:scale-[0.99]"
-          >
+          <p className="mb-3.5 text-center text-[13px] text-stone-400">
             Deel deze plek
-          </button>
+          </p>
+          <div className="flex items-center justify-center gap-3">
+            {/* WhatsApp */}
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Delen via WhatsApp"
+              className="gp-deel-knop"
+            >
+              <svg viewBox="0 0 24 24" className="h-[21px] w-[21px]" fill="#25D366">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885M20.52 3.449C18.24 1.245 15.24 0 12.045 0 5.463 0 .104 5.359.101 11.892c0 2.096.549 4.142 1.595 5.945L0 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.582 0 11.941-5.359 11.944-11.893a11.821 11.821 0 00-3.487-8.413z" />
+              </svg>
+            </a>
+            {/* Facebook */}
+            <a
+              href={fbHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Delen via Facebook"
+              className="gp-deel-knop"
+            >
+              <svg viewBox="0 0 24 24" className="h-[21px] w-[21px]" fill="#1877F2">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+              </svg>
+            </a>
+            {/* E-mail */}
+            <a href={mailHref} aria-label="Delen via e-mail" className="gp-deel-knop">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-[19px] w-[19px]"
+              >
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-10 6L2 7" />
+              </svg>
+            </a>
+            {/* Link kopiëren */}
+            <button
+              type="button"
+              onClick={kopieerLink}
+              aria-label="Link kopiëren"
+              className="gp-deel-knop"
+            >
+              {linkGekopieerd ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6aa9d6"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-[19px] w-[19px]"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-[19px] w-[19px]"
+                >
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+              )}
+            </button>
+            {/* Meer (OS-deelvenster, o.a. Instagram) — alleen waar native delen kan */}
+            {kanNatiefDelen && (
+              <button
+                type="button"
+                onClick={deelNatief}
+                aria-label="Meer deelopties"
+                className="gp-deel-knop"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]">
+                  <circle cx="5" cy="12" r="1.6" />
+                  <circle cx="12" cy="12" r="1.6" />
+                  <circle cx="19" cy="12" r="1.6" />
+                </svg>
+              </button>
+            )}
+          </div>
+          <p
+            className={`mt-2.5 text-center text-[12px] text-[#6aa9d6] transition-opacity ${
+              linkGekopieerd ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            Link gekopieerd
+          </p>
         </div>
 
         {/* Afsluiter: logo onderaan, leidt naar het zelf maken van een gedenkplek */}
@@ -863,6 +974,25 @@ export function GedenkplekView({
       <style jsx>{`
         .gp-page {
           background: #e9edf2;
+        }
+        .gp-deel-knop {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 46px;
+          height: 46px;
+          border-radius: 9999px;
+          background: #ffffff;
+          color: #8a94a3;
+          box-shadow: 0 1px 4px rgba(80, 90, 110, 0.12);
+          transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+        .gp-deel-knop:hover {
+          box-shadow: 0 4px 12px rgba(80, 90, 110, 0.2);
+          transform: translateY(-1px);
+        }
+        .gp-deel-knop:active {
+          transform: scale(0.93);
         }
         .gp-root {
           min-height: 100vh;
