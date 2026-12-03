@@ -809,7 +809,7 @@ export function GedenkplekView({
               type="button"
               onClick={() => setBevestigVerwijder(true)}
               aria-label="Deze gedenkplek verwijderen"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-stone-400 transition hover:bg-rose-50 hover:text-rose-500"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-stone-200 transition hover:bg-rose-50 hover:text-rose-500"
             >
               <svg
                 viewBox="0 0 24 24"

@@ -31,6 +31,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: plek.herinnering?.slice(0, 160) || undefined,
     robots: { index: indexeren, follow: indexeren },
     alternates: { canonical: `https://www.talktobenji.com/${plek.slug}` },
+    // "Zet op beginscherm" opent de plek volledig scherm (zonder browserbalken),
+    // op iPhone via apple-mobile-web-app-capable; de statusbalk-laag is transparant
+    // zodat de lucht helemaal tot bovenaan doorloopt. (Een gewone gedeelde link
+    // houdt altijd de browserbalken; dat bepaalt de telefoon, niet de site.)
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent",
+      title: plek.naam,
+    },
+    other: { "mobile-web-app-capable": "yes" },
     openGraph: {
       title: `${plek.naam} — gedenkplek`,
       url: `https://www.talktobenji.com/${plek.slug}`,
