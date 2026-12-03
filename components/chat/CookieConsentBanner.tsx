@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
@@ -29,6 +30,10 @@ export function CookieConsentBanner() {
   const [show, setShow] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [analytics, setAnalytics] = useState(true);
+  // Geen cookiebanner op de rustige gedenkplek-pagina's (maak + voorbeeld);
+  // de echte plek-pagina's (/[slug]) verbergen 'm via de gp-geen-menu CSS-regel.
+  const pathname = usePathname();
+  const opGedenkplek = pathname?.startsWith("/gedenkplek") ?? false;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -51,13 +56,13 @@ export function CookieConsentBanner() {
 
   const handleSaveSettings = () => saveAndClose({ necessary: true, analytics });
 
-  if (!show) return null;
+  if (!show || opGedenkplek) return null;
 
   return (
     // Smalle balk onderaan, zonder verduistering: de bezoeker kan de pagina meteen
     // gebruiken en kiest wanneer het uitkomt. De wrapper laat kliks doorgaan; alleen
     // de balk zelf vangt kliks op (pointer-events).
-    <div className="fixed bottom-0 inset-x-0 z-[200] flex justify-center p-2 sm:p-3 pointer-events-none">
+    <div data-cookie-banner className="fixed bottom-0 inset-x-0 z-[200] flex justify-center p-2 sm:p-3 pointer-events-none">
       <div className="pointer-events-auto w-full max-w-xl bg-white rounded-2xl shadow-xl border border-stone-200 p-3.5 sm:p-4">
         {showSettings ? (
           <div className="space-y-3">

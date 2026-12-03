@@ -58,9 +58,18 @@ function sterPositie(i: number) {
   const b = Math.sin((i + 1) * 78.233) * 12543.123;
   const fx = a - Math.floor(a);
   const fy = b - Math.floor(b);
+  let left = 5 + fx * 90; // 5–95%
+  let top = 5 + fy * 66; // 5–71% van de lucht
+  // Foto-zone (+ marge) uitsluiten: geen sterren achter de foto, want daar
+  // zijn ze onzichtbaar. Valt een ster erin, dan naar de lucht erboven.
+  const dx = (left - 50) / 24;
+  const dy = (top - 75) / 27;
+  if (dx * dx + dy * dy < 1) {
+    top = 5 + fy * 38; // ruim boven de foto (5–43%)
+  }
   return {
-    left: 5 + fx * 90, // 5–95%
-    top: 5 + fy * 66, // 5–71% van de lucht
+    left,
+    top,
     size: 7 + Math.round(fx * 7), // 7–14px
     // Drie duidelijk verschillende twinkel-ritmes, zodat de sterren
     // zichtbaar wisselend van elkaar flikkeren (niet synchroon).

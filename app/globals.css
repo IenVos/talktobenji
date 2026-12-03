@@ -108,6 +108,11 @@ html.gp-geen-menu [data-global-menu] {
   display: none !important;
 }
 
+/* Gedenkplek-plek-pagina's: geen cookiebanner (rustige, ingetogen plek). */
+html.gp-geen-menu [data-cookie-banner] {
+  display: none !important;
+}
+
 /* Chat-thema: accentkleur op chatpagina (header, footer, knoppen, bubbles) */
 .chat-theme [class*="bg-primary-900"],
 .chat-theme [class*="bg-primary-800"] {
