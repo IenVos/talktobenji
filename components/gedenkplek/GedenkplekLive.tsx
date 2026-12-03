@@ -1,16 +1,44 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { GedenkplekView, type GedenkplekData } from "./GedenkplekView";
 
-export function GedenkplekLive({ slug, sleutel }: { slug: string; sleutel?: string }) {
+export function GedenkplekLive({
+  slug,
+  sleutel: sleutelUrl,
+}: {
+  slug: string;
+  sleutel?: string;
+}) {
+  // Beheer zonder aparte URL: op het apparaat van de maker wordt de gewone
+  // pagina vanzelf de beheer-stand (sleutel in de browser onthouden).
+  const [sleutel, setSleutel] = useState<string | undefined>(sleutelUrl);
+
   // Geen globaal site-menu op de plek-pagina (eigen footer-logo volstaat).
   useEffect(() => {
     document.documentElement.classList.add("gp-geen-menu");
     return () => document.documentElement.classList.remove("gp-geen-menu");
   }, []);
+
+  useEffect(() => {
+    const key = "gp-beheer-" + slug;
+    try {
+      if (sleutelUrl) {
+        // Via de geheime link (bijv. uit de mail) binnengekomen: onthouden en
+        // de sleutel uit de URL halen, zodat het verder de gewone pagina is.
+        localStorage.setItem(key, sleutelUrl);
+        window.history.replaceState(null, "", "/" + slug);
+      } else {
+        // Zijn we op dit apparaat de maker? Dan automatisch beheer-stand.
+        const opgeslagen = localStorage.getItem(key);
+        if (opgeslagen) setSleutel(opgeslagen);
+      }
+    } catch {
+      /* localStorage kan geblokkeerd zijn: dan via de geheime link beheren */
+    }
+  }, [slug, sleutelUrl]);
 
   const beheerData = useQuery(
     api.gedenkplekken.getBeheer,
@@ -31,6 +59,7 @@ export function GedenkplekLive({ slug, sleutel }: { slug: string; sleutel?: stri
   if (bron === null) return <LaadScherm melding="Deze plek bestaat niet (meer)." />;
 
   const data: GedenkplekData = {
+    slug,
     naam: bron.naam,
     type: bron.type,
     vanaf: bron.vanaf ?? undefined,

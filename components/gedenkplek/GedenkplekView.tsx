@@ -19,6 +19,7 @@ export type GedenkBericht = {
 };
 
 export type GedenkplekData = {
+  slug?: string;
   naam: string;
   type: "huisdier" | "mens";
   vanaf?: string;
@@ -112,7 +113,13 @@ export function GedenkplekView({
   }
 
   async function deel() {
-    const url = typeof window !== "undefined" ? window.location.href : "";
+    // Altijd de schone publieke URL delen, nooit de beheersleutel.
+    const url =
+      typeof window !== "undefined"
+        ? data.slug
+          ? `${window.location.origin}/${data.slug}`
+          : window.location.href.split("?")[0]
+        : "";
     try {
       if (navigator.share) {
         await navigator.share({
@@ -131,7 +138,7 @@ export function GedenkplekView({
     <div className="gp-root min-h-screen w-full">
       {beheer && (
         <div className="sticky top-0 z-30 bg-[#6aa9d6] px-4 py-2 text-center text-[12px] font-medium text-white shadow-sm">
-          Beheer-stand · alleen jij ziet dit, met je geheime link
+          Beheer-stand · alleen jij ziet dit
         </div>
       )}
       <div className="mx-auto max-w-[460px] pb-16">

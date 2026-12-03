@@ -83,6 +83,13 @@ export default function MaakGedenkplekPage() {
         zichtbaarheid,
         makerEmail: email || undefined,
       });
+      // Onthoud op dit apparaat dat jij de maker bent → de gewone plek-pagina
+      // wordt hier vanzelf de beheer-stand, zonder aparte link.
+      try {
+        localStorage.setItem("gp-beheer-" + res.slug, res.beheertoken);
+      } catch {
+        /* localStorage geblokkeerd: beheren kan dan via de reservelink */
+      }
       setResultaat(res);
     } catch (e: any) {
       setFout(e?.message || "Er ging iets mis. Probeer het opnieuw.");
@@ -358,15 +365,16 @@ function KlaarScherm({ slug, beheertoken }: { slug: string; beheertoken: string 
           De plek staat klaar
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-stone-500">
-          Deel de eerste link met familie en vrienden. Bewaar de tweede goed: daarmee
-          beheer jij de plek (en keur je nieuwe herinneringen goed).
+          Deel de eerste link met familie en vrienden. Op dit apparaat kun je de plek
+          gewoon via die link beheren: nieuwe herinneringen keur je op de pagina zelf
+          goed, alleen jij ziet die.
         </p>
 
         <a
           href={`/${slug}`}
           className="mt-6 inline-block w-full rounded-xl bg-[#6aa9d6] px-4 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#5a97c4]"
         >
-          Bekijk de gedenkplek
+          Bekijk en beheer de gedenkplek
         </a>
 
         <div className="mt-8 space-y-4 text-left">
@@ -377,7 +385,7 @@ function KlaarScherm({ slug, beheertoken }: { slug: string; beheertoken: string 
             onKopieer={() => kopieer("plek", plekUrl)}
           />
           <LinkBlok
-            titel="Jouw geheime beheerlink — bewaar deze"
+            titel="Reservelink om zelf te beheren op een ander apparaat — bewaar deze"
             waarde={beheerUrl}
             gekopieerd={gekopieerd === "beheer"}
             onKopieer={() => kopieer("beheer", beheerUrl)}
