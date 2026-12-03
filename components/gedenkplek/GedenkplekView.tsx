@@ -436,27 +436,6 @@ export function GedenkplekView({
           </button>
         </div>
 
-        {/* Beheer: plek verwijderen (met bevestiging) */}
-        {beheer && onVerwijderPlek && (
-          <div className="mt-10 px-6 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    "Weet je zeker dat je deze gedenkplek verwijdert? Dit kan niet ongedaan worden gemaakt."
-                  )
-                ) {
-                  void onVerwijderPlek();
-                }
-              }}
-              className="text-[12px] text-stone-400 underline transition hover:text-rose-500"
-            >
-              Deze gedenkplek verwijderen
-            </button>
-          </div>
-        )}
-
         {/* Afsluiter: logo onderaan, leidt naar het zelf maken van een gedenkplek */}
         <div className="mt-14 flex flex-col items-center">
           <p className="text-center text-[11px] tracking-wide text-stone-300">
@@ -477,6 +456,27 @@ export function GedenkplekView({
             </span>
           </a>
         </div>
+
+        {/* Beheer: plek verwijderen (helemaal onderaan, onopvallend) */}
+        {beheer && onVerwijderPlek && (
+          <div className="mt-10 px-6 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Weet je zeker dat je deze gedenkplek verwijdert? Dit kan niet ongedaan worden gemaakt."
+                  )
+                ) {
+                  void onVerwijderPlek();
+                }
+              }}
+              className="text-[12px] text-stone-400 underline transition hover:text-rose-500"
+            >
+              Deze gedenkplek verwijderen
+            </button>
+          </div>
+        )}
       </div>
 
       <style jsx>{`

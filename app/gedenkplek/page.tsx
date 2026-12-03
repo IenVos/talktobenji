@@ -111,7 +111,7 @@ export default function MaakGedenkplekPage() {
           Maak een gedenkplek
         </h1>
         <p className="mt-2 text-center text-[15px] leading-relaxed text-stone-500">
-          Een warme plek om samen te herinneren. In een paar minuten klaar.
+          Een warme plek om samen te herinneren.
         </p>
 
         <div className="mt-8 space-y-5">
