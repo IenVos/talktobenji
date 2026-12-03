@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { fotoVerkleinen } from "./lib/fotoVerkleinen";
 import { GedenkplekView, type GedenkplekData } from "./GedenkplekView";
 
 export function GedenkplekLive({
@@ -51,6 +52,21 @@ export function GedenkplekLive({
   const keurGoed = useMutation(api.gedenkplekken.keurBerichtGoed);
   const verwijder = useMutation(api.gedenkplekken.verwijderBericht);
   const verwijderPlek = useMutation(api.gedenkplekken.verwijderPlek);
+  const genUpload = useMutation(api.gedenkplekken.generateUploadUrl);
+  const wijzigHoofdfoto = useMutation(api.gedenkplekken.wijzigHoofdfoto);
+
+  async function uploadFoto(file: File): Promise<string> {
+    const blob = await fotoVerkleinen(file);
+    const url = await genUpload();
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "image/jpeg" },
+      body: blob,
+    });
+    if (!res.ok) throw new Error("Upload mislukt");
+    const { storageId } = await res.json();
+    return storageId as string;
+  }
 
   const beheerActief = !!sleutel && !!beheerData;
   const bron = beheerActief ? beheerData : publiek;
@@ -84,8 +100,13 @@ export function GedenkplekLive({
       onHartje={() => {
         void laatHartjeLos({ slug });
       }}
-      onBericht={async (naam, tekst) => {
-        await plaatsBericht({ slug, naam, tekst });
+      onBericht={async (naam, tekst, foto) => {
+        const fotoStorageId = foto ? ((await uploadFoto(foto)) as any) : undefined;
+        await plaatsBericht({ slug, naam, tekst, fotoStorageId });
+      }}
+      onHoofdfotoWijzig={async (foto) => {
+        const id = (await uploadFoto(foto)) as any;
+        await wijzigHoofdfoto({ slug, sleutel: sleutel!, hoofdfotoStorageId: id });
       }}
       onKeur={async (id) => {
         await keurGoed({ berichtId: id as any, sleutel: sleutel! });

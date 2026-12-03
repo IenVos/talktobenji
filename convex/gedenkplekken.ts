@@ -251,6 +251,32 @@ export const keurBerichtGoed = mutation({
   },
 });
 
+/** Maker wijzigt de hoofdfoto (inline, via de sleutel). Oude foto wordt opgeruimd. */
+export const wijzigHoofdfoto = mutation({
+  args: {
+    slug: v.string(),
+    sleutel: v.string(),
+    hoofdfotoStorageId: v.id("_storage"),
+  },
+  handler: async (ctx, { slug, sleutel, hoofdfotoStorageId }) => {
+    const plek = await ctx.db
+      .query("gedenkplekken")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .first();
+    if (!plek || plek.beheertoken !== sleutel) throw new Error("Geen toegang");
+    const oud = plek.hoofdfotoStorageId;
+    await ctx.db.patch(plek._id, { hoofdfotoStorageId });
+    if (oud && oud !== hoofdfotoStorageId) {
+      try {
+        await ctx.storage.delete(oud);
+      } catch {
+        /* oude foto al weg */
+      }
+    }
+    return { ok: true };
+  },
+});
+
 /** Maker verwijdert de héle plek (incl. herinneringen en foto's). Via de sleutel. */
 export const verwijderPlek = mutation({
   args: { slug: v.string(), sleutel: v.string() },

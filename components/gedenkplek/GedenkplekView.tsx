@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { HartLoslaten } from "./HartLoslaten";
 
 /** Warme, humanistische serif voor naam/datums/herinnering. Keepsake-gevoel. */
@@ -79,19 +79,26 @@ export function GedenkplekView({
   onKeur,
   onVerwijder,
   onVerwijderPlek,
+  onHoofdfotoWijzig,
 }: {
   data: GedenkplekData;
   onHartje?: () => Promise<void> | void;
-  onBericht?: (naam: string, tekst: string) => Promise<void> | void;
+  onBericht?: (naam: string, tekst: string, foto?: File | null) => Promise<void> | void;
   beheer?: boolean;
   onKeur?: (id: string) => Promise<void> | void;
   onVerwijder?: (id: string) => Promise<void> | void;
   onVerwijderPlek?: () => Promise<void> | void;
+  onHoofdfotoWijzig?: (foto: File) => Promise<void> | void;
 }) {
   const [bNaam, setBNaam] = useState("");
   const [bTekst, setBTekst] = useState("");
+  const [bFoto, setBFoto] = useState<File | null>(null);
+  const [bFotoPreview, setBFotoPreview] = useState<string | null>(null);
   const [bezig, setBezig] = useState(false);
   const [verstuurd, setVerstuurd] = useState(false);
+  const [fotoBezig, setFotoBezig] = useState(false);
+  const hoofdfotoInput = useRef<HTMLInputElement>(null);
+  const berichtFotoInput = useRef<HTMLInputElement>(null);
 
   const wachtend = beheer ? data.berichten.filter((b) => b.goedgekeurd === false) : [];
   const zichtbaar = data.berichten.filter((b) => b.goedgekeurd !== false);
@@ -102,13 +109,40 @@ export function GedenkplekView({
     if (!naam || !tekst) return;
     setBezig(true);
     try {
-      if (onBericht) await onBericht(naam, tekst);
+      if (onBericht) await onBericht(naam, tekst, bFoto);
       setBNaam("");
       setBTekst("");
+      verwijderBerichtFoto();
       setVerstuurd(true);
       setTimeout(() => setVerstuurd(false), 5000);
     } finally {
       setBezig(false);
+    }
+  }
+
+  function kiesBerichtFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setBFoto(f);
+    setBFotoPreview(URL.createObjectURL(f));
+  }
+
+  function verwijderBerichtFoto() {
+    if (bFotoPreview) URL.revokeObjectURL(bFotoPreview);
+    setBFoto(null);
+    setBFotoPreview(null);
+    if (berichtFotoInput.current) berichtFotoInput.current.value = "";
+  }
+
+  async function kiesHoofdfoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f || !onHoofdfotoWijzig) return;
+    setFotoBezig(true);
+    try {
+      await onHoofdfotoWijzig(f);
+    } finally {
+      setFotoBezig(false);
+      if (hoofdfotoInput.current) hoofdfotoInput.current.value = "";
     }
   }
 
@@ -135,13 +169,8 @@ export function GedenkplekView({
   }
 
   return (
-    <div className="gp-root min-h-screen w-full">
-      {beheer && (
-        <div className="sticky top-0 z-30 bg-[#6aa9d6] px-4 py-2 text-center text-[12px] font-medium text-white shadow-sm">
-          Beheer-stand · alleen jij ziet dit
-        </div>
-      )}
-      <div className="mx-auto max-w-[460px] pb-16">
+    <div className="gp-page min-h-screen w-full md:flex md:justify-center md:py-10 md:px-4">
+      <div className="gp-root relative w-full max-w-[460px] pb-16 md:overflow-hidden md:rounded-[2.75rem] md:border md:border-stone-200/70 md:shadow-[0_22px_70px_rgba(80,90,110,0.2)]">
         {/* Hero: zachte lucht als sfeerachtergrond + portret in cirkel */}
         <div className="relative h-[244px] w-full overflow-hidden">
           <div className="gp-sky absolute inset-0" />
@@ -153,7 +182,7 @@ export function GedenkplekView({
         </div>
 
         <div className="relative z-10 -mt-24 px-6 text-center">
-          <div className="mx-auto h-36 w-36 overflow-hidden rounded-full border-[5px] border-white bg-stone-100 shadow-xl">
+          <div className="relative mx-auto h-36 w-36 overflow-hidden rounded-full border-[5px] border-white bg-stone-100 shadow-xl">
             {data.fotoUrl ? (
               <img
                 src={data.fotoUrl}
@@ -168,7 +197,26 @@ export function GedenkplekView({
                 </span>
               </div>
             )}
+            {beheer && onHoofdfotoWijzig && (
+              <button
+                type="button"
+                onClick={() => hoofdfotoInput.current?.click()}
+                disabled={fotoBezig}
+                className="absolute inset-x-0 bottom-0 bg-black/45 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm transition hover:bg-black/55 disabled:opacity-70"
+              >
+                {fotoBezig ? "Bezig…" : data.fotoUrl ? "Foto wijzigen" : "Foto kiezen"}
+              </button>
+            )}
           </div>
+          {beheer && onHoofdfotoWijzig && (
+            <input
+              ref={hoofdfotoInput}
+              type="file"
+              accept="image/*"
+              onChange={kiesHoofdfoto}
+              className="hidden"
+            />
+          )}
 
           <h1
             style={serif}
@@ -241,6 +289,38 @@ export function GedenkplekView({
               maxLength={1000}
               className="mt-2 w-full resize-none rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-100"
             />
+            <input
+              ref={berichtFotoInput}
+              type="file"
+              accept="image/*"
+              onChange={kiesBerichtFoto}
+              className="hidden"
+            />
+            {bFotoPreview ? (
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-3 py-2">
+                <img
+                  src={bFotoPreview}
+                  alt=""
+                  className="h-12 w-12 rounded-lg object-cover"
+                />
+                <span className="flex-1 text-[12px] text-stone-500">Foto toegevoegd</span>
+                <button
+                  type="button"
+                  onClick={verwijderBerichtFoto}
+                  className="text-[12px] text-stone-400 transition hover:text-rose-500"
+                >
+                  Weghalen
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => berichtFotoInput.current?.click()}
+                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-stone-300 bg-white/60 px-4 py-2.5 text-[13px] text-stone-500 transition hover:border-[#6aa9d6] hover:text-[#6aa9d6]"
+              >
+                <span className="text-base leading-none">+</span> Foto toevoegen (optioneel)
+              </button>
+            )}
             <button
               type="button"
               onClick={plaatsBericht}
@@ -381,13 +461,22 @@ export function GedenkplekView({
       </div>
 
       <style jsx>{`
+        .gp-page {
+          background: #e9edf2;
+        }
         .gp-root {
+          min-height: 100vh;
           background: linear-gradient(
             180deg,
             #faf7f2 0%,
             #f4f1ec 42%,
             #eef1f5 100%
           );
+        }
+        @media (min-width: 768px) {
+          .gp-root {
+            min-height: auto;
+          }
         }
         /* Zachte lucht */
         .gp-sky {
