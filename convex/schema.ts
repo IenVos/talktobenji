@@ -1607,4 +1607,34 @@ export default defineSchema({
     configJson: v.string(),           // volledige IntakeConfig als JSON
     updatedAt: v.number(),
   }).index("by_verliestype", ["verliestype"]),
+
+  // ───────── Gedenkplekken (online gedenkplek voor huisdier/mens) ─────────
+  // Een warme, deelbare pagina ter nagedachtenis. De maker beheert via een
+  // geheime sleutel (géén admin/inlog). Puur additief; raakt geen bestaande data.
+  gedenkplekken: defineTable({
+    slug: v.string(),                                   // deel-URL, bijv. "loeka"
+    type: v.union(v.literal("huisdier"), v.literal("mens")),
+    naam: v.string(),
+    vanaf: v.optional(v.string()),                      // geboortejaar/datum (vrij veld)
+    tot: v.optional(v.string()),                        // sterftejaar/datum
+    herinnering: v.string(),                            // de "quote"
+    hoofdfotoStorageId: v.optional(v.id("_storage")),
+    beheertoken: v.string(),                            // geheime sleutel voor de maker
+    makerEmail: v.optional(v.string()),                 // voor de goedkeur-seintjes
+    zichtbaarheid: v.union(v.literal("link"), v.literal("openbaar")),
+    betaald: v.boolean(),                               // Milestone 2
+    hartjes: v.number(),                                // teller losgelaten hartjes
+    aangemaakt: v.number(),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_beheertoken", ["beheertoken"]),
+
+  gedenkBerichten: defineTable({
+    gedenkplekId: v.id("gedenkplekken"),
+    naam: v.string(),
+    tekst: v.string(),
+    fotoStorageId: v.optional(v.id("_storage")),
+    goedgekeurd: v.boolean(),                           // standaard false: eerst goedkeuren
+    aangemaakt: v.number(),
+  }).index("by_gedenkplek", ["gedenkplekId"]),
 });

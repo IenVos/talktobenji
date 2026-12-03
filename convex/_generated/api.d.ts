@@ -56,6 +56,7 @@ import type * as facturen from "../facturen.js";
 import type * as featureVotes from "../featureVotes.js";
 import type * as feedback from "../feedback.js";
 import type * as fixBenjiProductenSeed from "../fixBenjiProductenSeed.js";
+import type * as gedenkplekken from "../gedenkplekken.js";
 import type * as giftActions from "../giftActions.js";
 import type * as giftCodes from "../giftCodes.js";
 import type * as giftScheduled from "../giftScheduled.js";
@@ -164,6 +165,7 @@ declare const fullApi: ApiFromModules<{
   featureVotes: typeof featureVotes;
   feedback: typeof feedback;
   fixBenjiProductenSeed: typeof fixBenjiProductenSeed;
+  gedenkplekken: typeof gedenkplekken;
   giftActions: typeof giftActions;
   giftCodes: typeof giftCodes;
   giftScheduled: typeof giftScheduled;

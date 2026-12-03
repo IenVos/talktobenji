@@ -185,6 +185,7 @@ export function GlobalMenu({ lastConversationDate = null, embedded = false }: Gl
 
   return (
     <div
+      data-global-menu=""
       className={`w-fit flex items-center ${embedded ? "relative" : "fixed right-0 z-[9999]"}`}
       style={
         embedded

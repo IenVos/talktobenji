@@ -1,0 +1,428 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { fotoVerkleinen } from "@/components/gedenkplek/lib/fotoVerkleinen";
+
+const serif = {
+  fontFamily:
+    '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif',
+};
+
+const BASIS_URL = "talktobenji.com/";
+
+export default function MaakGedenkplekPage() {
+  const maakPlek = useMutation(api.gedenkplekken.maakPlek);
+  const genUpload = useMutation(api.gedenkplekken.generateUploadUrl);
+
+  const [type, setType] = useState<"huisdier" | "mens">("huisdier");
+  const [naam, setNaam] = useState("");
+  const [slugBewerkt, setSlugBewerkt] = useState(false);
+  const [slug, setSlug] = useState("");
+  const [vanaf, setVanaf] = useState("");
+  const [tot, setTot] = useState("");
+  const [herinnering, setHerinnering] = useState("");
+  const [zichtbaarheid, setZichtbaarheid] = useState<"link" | "openbaar">("link");
+  const [email, setEmail] = useState("");
+
+  const [fotoFile, setFotoFile] = useState<File | null>(null);
+  const [fotoPreview, setFotoPreview] = useState<string | null>(null);
+  const fotoInput = useRef<HTMLInputElement>(null);
+
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState<string | null>(null);
+  const [resultaat, setResultaat] = useState<{ slug: string; beheertoken: string } | null>(null);
+
+  // Slug volgt de naam, tenzij de maker 'm zelf heeft aangepast.
+  useEffect(() => {
+    if (!slugBewerkt) setSlug(naam);
+  }, [naam, slugBewerkt]);
+
+  const slugCheck = useQuery(
+    api.gedenkplekken.slugCheck,
+    slug.trim() ? { gewenst: slug } : "skip"
+  );
+
+  function kiesFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setFotoFile(f);
+    setFotoPreview(URL.createObjectURL(f));
+  }
+
+  async function uploadFoto(file: File): Promise<string | undefined> {
+    const blob = await fotoVerkleinen(file);
+    const url = await genUpload();
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "image/jpeg" },
+      body: blob,
+    });
+    if (!res.ok) throw new Error("Upload mislukt");
+    const { storageId } = await res.json();
+    return storageId as string;
+  }
+
+  async function verstuur() {
+    setFout(null);
+    if (!naam.trim()) return setFout("Vul een naam in.");
+    if (!herinnering.trim()) return setFout("Schrijf een herinnering.");
+    setBezig(true);
+    try {
+      let hoofdfotoStorageId: string | undefined;
+      if (fotoFile) hoofdfotoStorageId = await uploadFoto(fotoFile);
+      const res = await maakPlek({
+        type,
+        naam,
+        gewensteSlug: slug || naam,
+        vanaf: vanaf || undefined,
+        tot: tot || undefined,
+        herinnering,
+        hoofdfotoStorageId: hoofdfotoStorageId as any,
+        zichtbaarheid,
+        makerEmail: email || undefined,
+      });
+      setResultaat(res);
+    } catch (e: any) {
+      setFout(e?.message || "Er ging iets mis. Probeer het opnieuw.");
+    } finally {
+      setBezig(false);
+    }
+  }
+
+  if (resultaat) {
+    return <KlaarScherm slug={resultaat.slug} beheertoken={resultaat.beheertoken} />;
+  }
+
+  const slugWeergave = (slugCheck?.slug || "").trim();
+
+  return (
+    <main className="min-h-screen bg-gradient-to-b from-[#faf7f2] to-[#eef1f5] px-5 py-10">
+      <div className="mx-auto max-w-[460px]">
+        <h1 style={serif} className="text-center text-[30px] text-stone-800">
+          Maak een gedenkplek
+        </h1>
+        <p className="mt-2 text-center text-[15px] leading-relaxed text-stone-500">
+          Een warme plek om samen te herinneren. In een paar minuten klaar.
+        </p>
+
+        <div className="mt-8 space-y-5">
+          {/* Foto */}
+          <div className="flex flex-col items-center">
+            <button
+              type="button"
+              onClick={() => fotoInput.current?.click()}
+              className="relative h-32 w-32 overflow-hidden rounded-full border-[4px] border-white bg-stone-100 shadow-md"
+            >
+              {fotoPreview ? (
+                <img src={fotoPreview} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center text-[13px] text-stone-400">
+                  Foto kiezen
+                </span>
+              )}
+            </button>
+            <input
+              ref={fotoInput}
+              type="file"
+              accept="image/*"
+              onChange={kiesFoto}
+              className="hidden"
+            />
+            <span className="mt-2 text-[12px] text-stone-400">Tik om een foto te kiezen</span>
+          </div>
+
+          {/* Type */}
+          <div className="flex rounded-xl bg-white p-1 ring-1 ring-stone-200">
+            {(["huisdier", "mens"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setType(t)}
+                className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
+                  type === t ? "bg-[#6aa9d6] text-white" : "text-stone-500"
+                }`}
+              >
+                {t === "huisdier" ? "Huisdier" : "Dierbare"}
+              </button>
+            ))}
+          </div>
+
+          <Veld label="Naam">
+            <input
+              value={naam}
+              onChange={(e) => setNaam(e.target.value)}
+              placeholder="Bijv. Loeka"
+              maxLength={60}
+              className={invoer}
+            />
+          </Veld>
+
+          {/* Link met live check */}
+          <Veld label="De link naar deze plek">
+            <div className="flex items-center rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm">
+              <span className="text-stone-400">{BASIS_URL}</span>
+              <input
+                value={slug}
+                onChange={(e) => {
+                  setSlugBewerkt(true);
+                  setSlug(e.target.value);
+                }}
+                placeholder="loeka"
+                maxLength={40}
+                className="ml-0.5 flex-1 bg-transparent text-stone-800 outline-none"
+              />
+            </div>
+            {slug.trim() && slugCheck && (
+              <div className="mt-1.5 text-[13px]">
+                {slugCheck.beschikbaar ? (
+                  <span className="text-green-600">
+                    ✓ {BASIS_URL}
+                    {slugWeergave} is vrij
+                  </span>
+                ) : (
+                  <div className="text-stone-500">
+                    <span className="text-rose-500">Deze link is al in gebruik.</span>
+                    {slugCheck.suggesties.length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {slugCheck.suggesties.map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => {
+                              setSlugBewerkt(true);
+                              setSlug(s);
+                            }}
+                            className="rounded-full bg-white px-2.5 py-1 text-[12px] text-[#6aa9d6] ring-1 ring-stone-200 hover:bg-stone-50"
+                          >
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </Veld>
+
+          {/* Datums */}
+          <div className="flex gap-3">
+            <Veld label="Van" klein>
+              <input
+                value={vanaf}
+                onChange={(e) => setVanaf(e.target.value)}
+                placeholder="2015"
+                maxLength={20}
+                className={invoer}
+              />
+            </Veld>
+            <Veld label="Tot" klein>
+              <input
+                value={tot}
+                onChange={(e) => setTot(e.target.value)}
+                placeholder="2024"
+                maxLength={20}
+                className={invoer}
+              />
+            </Veld>
+          </div>
+
+          <Veld label="Herinnering">
+            <textarea
+              value={herinnering}
+              onChange={(e) => setHerinnering(e.target.value)}
+              placeholder="Een paar zinnen die je altijd wilt bewaren…"
+              rows={4}
+              maxLength={600}
+              className={`${invoer} resize-none`}
+            />
+          </Veld>
+
+          {/* Zichtbaarheid */}
+          <Veld label="Wie mag de plek zien?">
+            <div className="space-y-2">
+              <Keuze
+                actief={zichtbaarheid === "link"}
+                onClick={() => setZichtbaarheid("link")}
+                titel="Alleen met de link"
+                uitleg="Niet te vinden in Google. Jij bepaalt met wie je 'm deelt."
+              />
+              <Keuze
+                actief={zichtbaarheid === "openbaar"}
+                onClick={() => setZichtbaarheid("openbaar")}
+                titel="Openbaar"
+                uitleg="Mag ook via Google gevonden worden."
+              />
+            </div>
+          </Veld>
+
+          <Veld label="Je e-mail (optioneel)">
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="voor een seintje bij nieuwe herinneringen"
+              type="email"
+              className={invoer}
+            />
+          </Veld>
+
+          {fout && (
+            <p className="rounded-lg bg-rose-50 px-4 py-2 text-center text-sm text-rose-600">
+              {fout}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={verstuur}
+            disabled={bezig}
+            className="w-full rounded-xl bg-[#6aa9d6] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a97c4] disabled:opacity-50"
+          >
+            {bezig ? "Bezig met maken…" : "Maak de gedenkplek"}
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+const invoer =
+  "w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-[#6aa9d6] focus:outline-none focus:ring-2 focus:ring-[#dceaf6]";
+
+function Veld({
+  label,
+  children,
+  klein,
+}: {
+  label: string;
+  children: React.ReactNode;
+  klein?: boolean;
+}) {
+  return (
+    <label className={`block ${klein ? "flex-1" : ""}`}>
+      <span className="mb-1 block text-[13px] font-medium text-stone-600">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function Keuze({
+  actief,
+  onClick,
+  titel,
+  uitleg,
+}: {
+  actief: boolean;
+  onClick: () => void;
+  titel: string;
+  uitleg: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`w-full rounded-xl border px-4 py-3 text-left transition ${
+        actief ? "border-[#6aa9d6] bg-[#f2f8fc]" : "border-stone-200 bg-white"
+      }`}
+    >
+      <span className="block text-sm font-medium text-stone-700">{titel}</span>
+      <span className="mt-0.5 block text-[12px] text-stone-500">{uitleg}</span>
+    </button>
+  );
+}
+
+function KlaarScherm({ slug, beheertoken }: { slug: string; beheertoken: string }) {
+  const [gekopieerd, setGekopieerd] = useState<"plek" | "beheer" | null>(null);
+  const plekUrl = useMemo(() => `https://www.talktobenji.com/${slug}`, [slug]);
+  const beheerUrl = useMemo(
+    () => `https://www.talktobenji.com/${slug}?sleutel=${beheertoken}`,
+    [slug, beheertoken]
+  );
+
+  async function kopieer(wat: "plek" | "beheer", tekst: string) {
+    try {
+      await navigator.clipboard.writeText(tekst);
+      setGekopieerd(wat);
+      setTimeout(() => setGekopieerd(null), 2000);
+    } catch {
+      /* niets */
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-gradient-to-b from-[#faf7f2] to-[#eef1f5] px-5 py-12">
+      <div className="mx-auto max-w-[460px] text-center">
+        <h1 style={serif} className="text-[30px] text-stone-800">
+          De plek staat klaar
+        </h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-stone-500">
+          Deel de eerste link met familie en vrienden. Bewaar de tweede goed: daarmee
+          beheer jij de plek (en keur je nieuwe herinneringen goed).
+        </p>
+
+        <a
+          href={`/${slug}`}
+          className="mt-6 inline-block w-full rounded-xl bg-[#6aa9d6] px-4 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#5a97c4]"
+        >
+          Bekijk de gedenkplek
+        </a>
+
+        <div className="mt-8 space-y-4 text-left">
+          <LinkBlok
+            titel="Link om te delen"
+            waarde={plekUrl}
+            gekopieerd={gekopieerd === "plek"}
+            onKopieer={() => kopieer("plek", plekUrl)}
+          />
+          <LinkBlok
+            titel="Jouw geheime beheerlink — bewaar deze"
+            waarde={beheerUrl}
+            gekopieerd={gekopieerd === "beheer"}
+            onKopieer={() => kopieer("beheer", beheerUrl)}
+            geheim
+          />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function LinkBlok({
+  titel,
+  waarde,
+  gekopieerd,
+  onKopieer,
+  geheim,
+}: {
+  titel: string;
+  waarde: string;
+  gekopieerd: boolean;
+  onKopieer: () => void;
+  geheim?: boolean;
+}) {
+  return (
+    <div
+      className={`rounded-xl border p-4 ${
+        geheim ? "border-amber-200 bg-amber-50" : "border-stone-200 bg-white"
+      }`}
+    >
+      <span className="block text-[13px] font-medium text-stone-600">{titel}</span>
+      <div className="mt-2 flex items-center gap-2">
+        <input
+          readOnly
+          value={waarde}
+          className="flex-1 truncate rounded-lg border border-stone-200 bg-white px-3 py-2 text-[12px] text-stone-600"
+        />
+        <button
+          type="button"
+          onClick={onKopieer}
+          className="shrink-0 rounded-lg bg-stone-700 px-3 py-2 text-[12px] font-medium text-white hover:bg-stone-800"
+        >
+          {gekopieerd ? "Gekopieerd" : "Kopieer"}
+        </button>
+      </div>
+    </div>
+  );
+}

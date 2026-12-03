@@ -103,6 +103,11 @@
   animation: slideInRight 0.25s ease-out forwards;
 }
 
+/* Gedenkplek-plek-pagina's: geen globaal menu (eigen footer-logo volstaat). */
+html.gp-geen-menu [data-global-menu] {
+  display: none !important;
+}
+
 /* Chat-thema: accentkleur op chatpagina (header, footer, knoppen, bubbles) */
 .chat-theme [class*="bg-primary-900"],
 .chat-theme [class*="bg-primary-800"] {

@@ -1,0 +1,442 @@
+"use client";
+
+import { useState } from "react";
+import { HartLoslaten } from "./HartLoslaten";
+
+/** Warme, humanistische serif voor naam/datums/herinnering. Keepsake-gevoel. */
+const serif = {
+  fontFamily:
+    '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif',
+};
+
+export type GedenkBericht = {
+  id?: string;
+  naam: string;
+  tekst: string;
+  fotoUrl?: string | null;
+  goedgekeurd?: boolean;
+  aangemaakt: number;
+};
+
+export type GedenkplekData = {
+  naam: string;
+  type: "huisdier" | "mens";
+  vanaf?: string;
+  tot?: string;
+  herinnering: string;
+  fotoUrl?: string | null;
+  kaarsjesCount: number;
+  kaarsjesNamen?: string[];
+  berichten: GedenkBericht[];
+};
+
+function datumRegel(vanaf?: string, tot?: string) {
+  if (vanaf && tot) return `${vanaf}  ·  ${tot}`; // middot, geen gedachtestreepje
+  if (vanaf) return vanaf;
+  if (tot) return tot;
+  return "";
+}
+
+function tijdGeleden(ms: number) {
+  const diff = Date.now() - ms;
+  const dag = 86400000;
+  if (diff < 3600000) return "zojuist";
+  if (diff < dag) return "vandaag";
+  if (diff < 2 * dag) return "gisteren";
+  const dagen = Math.floor(diff / dag);
+  if (dagen < 30) return `${dagen} dagen geleden`;
+  const maanden = Math.floor(dagen / 30);
+  if (maanden < 12) return `${maanden} ${maanden === 1 ? "maand" : "maanden"} geleden`;
+  const jaren = Math.floor(dagen / 365);
+  return `${jaren} ${jaren === 1 ? "jaar" : "jaar"} geleden`;
+}
+
+function BerichtInhoud({ b }: { b: GedenkBericht }) {
+  return (
+    <>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[14px] font-semibold text-stone-700">{b.naam}</span>
+        <span className="shrink-0 text-[11px] text-stone-400">
+          {tijdGeleden(b.aangemaakt)}
+        </span>
+      </div>
+      <p className="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed text-stone-600">
+        {b.tekst}
+      </p>
+      {b.fotoUrl && (
+        <img src={b.fotoUrl} alt="" className="mt-3 w-full rounded-xl object-cover" />
+      )}
+    </>
+  );
+}
+
+export function GedenkplekView({
+  data,
+  onHartje,
+  onBericht,
+  beheer = false,
+  onKeur,
+  onVerwijder,
+  onVerwijderPlek,
+}: {
+  data: GedenkplekData;
+  onHartje?: () => Promise<void> | void;
+  onBericht?: (naam: string, tekst: string) => Promise<void> | void;
+  beheer?: boolean;
+  onKeur?: (id: string) => Promise<void> | void;
+  onVerwijder?: (id: string) => Promise<void> | void;
+  onVerwijderPlek?: () => Promise<void> | void;
+}) {
+  const [bNaam, setBNaam] = useState("");
+  const [bTekst, setBTekst] = useState("");
+  const [bezig, setBezig] = useState(false);
+  const [verstuurd, setVerstuurd] = useState(false);
+
+  const wachtend = beheer ? data.berichten.filter((b) => b.goedgekeurd === false) : [];
+  const zichtbaar = data.berichten.filter((b) => b.goedgekeurd !== false);
+
+  async function plaatsBericht() {
+    const naam = bNaam.trim();
+    const tekst = bTekst.trim();
+    if (!naam || !tekst) return;
+    setBezig(true);
+    try {
+      if (onBericht) await onBericht(naam, tekst);
+      setBNaam("");
+      setBTekst("");
+      setVerstuurd(true);
+      setTimeout(() => setVerstuurd(false), 5000);
+    } finally {
+      setBezig(false);
+    }
+  }
+
+  async function deel() {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `Gedenkplek voor ${data.naam}`,
+          url,
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+      }
+    } catch {
+      /* gebruiker annuleerde: niets doen */
+    }
+  }
+
+  return (
+    <div className="gp-root min-h-screen w-full">
+      {beheer && (
+        <div className="sticky top-0 z-30 bg-[#6aa9d6] px-4 py-2 text-center text-[12px] font-medium text-white shadow-sm">
+          Beheer-stand · alleen jij ziet dit, met je geheime link
+        </div>
+      )}
+      <div className="mx-auto max-w-[460px] pb-16">
+        {/* Hero: zachte lucht als sfeerachtergrond + portret in cirkel */}
+        <div className="relative h-[244px] w-full overflow-hidden">
+          <div className="gp-sky absolute inset-0" />
+          <div className="gp-cloud gp-cloud--1" />
+          <div className="gp-cloud gp-cloud--2" />
+          <div className="gp-cloud gp-cloud--3" />
+          {/* vloeiend naar de warme achtergrond eronder */}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#faf7f2]" />
+        </div>
+
+        <div className="relative z-10 -mt-24 px-6 text-center">
+          <div className="mx-auto h-36 w-36 overflow-hidden rounded-full border-[5px] border-white bg-stone-100 shadow-xl">
+            {data.fotoUrl ? (
+              <img
+                src={data.fotoUrl}
+                alt={data.naam}
+                style={{ objectPosition: "50% 32%" }}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-stone-300">
+                <span style={serif} className="text-5xl">
+                  {data.naam.charAt(0)}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <h1
+            style={serif}
+            className="mt-5 text-[34px] leading-tight text-stone-800"
+          >
+            {data.naam}
+          </h1>
+          {datumRegel(data.vanaf, data.tot) && (
+            <p
+              style={serif}
+              className="mt-1.5 text-[15px] tracking-[0.18em] text-stone-400"
+            >
+              {datumRegel(data.vanaf, data.tot)}
+            </p>
+          )}
+        </div>
+
+        {/* Herinnering */}
+        {data.herinnering && (
+          <div className="mt-8 px-6">
+            <div className="relative rounded-2xl bg-white/70 px-6 py-7 shadow-[0_2px_20px_rgba(120,100,70,0.08)] ring-1 ring-stone-100">
+              <span
+                style={serif}
+                className="pointer-events-none absolute left-3 top-1 select-none text-5xl text-amber-200"
+              >
+                &ldquo;
+              </span>
+              <p
+                style={serif}
+                className="relative whitespace-pre-line text-center text-[17px] italic leading-[1.8] text-stone-600"
+              >
+                {data.herinnering}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Hartje loslaten */}
+        <div className="mt-12 px-6">
+          <HartLoslaten beginCount={data.kaarsjesCount} onLosgelaten={onHartje} />
+        </div>
+
+        {/* Herinneringenmuur */}
+        <div className="mt-14 px-6">
+          <h2
+            style={serif}
+            className="text-center text-[22px] text-stone-700"
+          >
+            Herinneringen
+          </h2>
+          <p className="mt-1 text-center text-[13px] text-stone-400">
+            Laat een herinnering of een lief woord achter
+          </p>
+
+          {/* Formulier */}
+          <div className="mt-6 rounded-2xl bg-white/70 p-4 shadow-sm ring-1 ring-stone-100">
+            <input
+              type="text"
+              value={bNaam}
+              onChange={(e) => setBNaam(e.target.value)}
+              placeholder="Je naam"
+              maxLength={40}
+              className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-100"
+            />
+            <textarea
+              value={bTekst}
+              onChange={(e) => setBTekst(e.target.value)}
+              placeholder={`Deel een herinnering aan ${data.naam}…`}
+              rows={3}
+              maxLength={1000}
+              className="mt-2 w-full resize-none rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-100"
+            />
+            <button
+              type="button"
+              onClick={plaatsBericht}
+              disabled={bezig || !bNaam.trim() || !bTekst.trim()}
+              className="mt-2 w-full rounded-xl bg-[#6aa9d6] px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#5a97c4] disabled:opacity-40"
+            >
+              {bezig ? "Even…" : "Plaatsen"}
+            </button>
+            {verstuurd && (
+              <p className="mt-2 animate-fade-in text-center text-[13px] text-amber-700">
+                Dank je wel. Je bericht wordt eerst door de maker bekeken en
+                verschijnt daarna hier.
+              </p>
+            )}
+            <p className="mt-2 text-center text-[11px] leading-relaxed text-stone-400">
+              Berichten worden eerst bekeken voordat ze zichtbaar zijn.
+            </p>
+          </div>
+
+          {/* Beheer: wachtrij met inline goedkeuren/weghalen */}
+          {beheer && wachtend.length > 0 && (
+            <div className="mt-6">
+              <p className="mb-2 text-center text-[13px] font-medium text-amber-700">
+                {wachtend.length}{" "}
+                {wachtend.length === 1
+                  ? "herinnering wacht op jou"
+                  : "herinneringen wachten op jou"}
+              </p>
+              <div className="space-y-3">
+                {wachtend.map((b) => (
+                  <div
+                    key={b.id}
+                    className="rounded-2xl border border-amber-200 bg-amber-50/70 px-5 py-4 shadow-sm"
+                  >
+                    <BerichtInhoud b={b} />
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => b.id && onKeur?.(b.id)}
+                        className="flex-1 rounded-lg bg-[#6aa9d6] px-3 py-2 text-[13px] font-medium text-white transition hover:bg-[#5a97c4]"
+                      >
+                        Plaatsen
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => b.id && onVerwijder?.(b.id)}
+                        className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-[13px] text-stone-500 transition hover:bg-stone-50"
+                      >
+                        Weghalen
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Zichtbare herinneringen */}
+          <div className="mt-6 space-y-3">
+            {zichtbaar.length === 0 ? (
+              <p className="py-6 text-center text-[14px] text-stone-400">
+                Nog geen herinneringen. Wees de eerste.
+              </p>
+            ) : (
+              zichtbaar.map((b, i) => (
+                <div
+                  key={b.id ?? i}
+                  className="rounded-2xl bg-white/80 px-5 py-4 shadow-sm ring-1 ring-stone-100"
+                >
+                  <BerichtInhoud b={b} />
+                  {beheer && b.id && (
+                    <button
+                      type="button"
+                      onClick={() => onVerwijder?.(b.id!)}
+                      className="mt-2 text-[12px] text-stone-400 transition hover:text-rose-500"
+                    >
+                      Weghalen
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Deelknop */}
+        <div className="mt-12 px-6">
+          <button
+            type="button"
+            onClick={deel}
+            className="w-full rounded-full border border-stone-200 bg-white/60 px-6 py-3.5 text-sm font-medium text-[#6aa9d6] shadow-sm transition hover:bg-white active:scale-[0.99]"
+          >
+            Deel deze plek
+          </button>
+        </div>
+
+        {/* Beheer: plek verwijderen (met bevestiging) */}
+        {beheer && onVerwijderPlek && (
+          <div className="mt-10 px-6 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Weet je zeker dat je deze gedenkplek verwijdert? Dit kan niet ongedaan worden gemaakt."
+                  )
+                ) {
+                  void onVerwijderPlek();
+                }
+              }}
+              className="text-[12px] text-stone-400 underline transition hover:text-rose-500"
+            >
+              Deze gedenkplek verwijderen
+            </button>
+          </div>
+        )}
+
+        {/* Afsluiter: logo onderaan, leidt naar het zelf maken van een gedenkplek */}
+        <div className="mt-14 flex flex-col items-center">
+          <p className="text-center text-[11px] tracking-wide text-stone-300">
+            Met zorg gemaakt op Talk To Benji
+          </p>
+          <a
+            href="/gedenkplek"
+            aria-label="Maak ook een gedenkplek"
+            className="mt-3 flex flex-col items-center opacity-90 transition hover:opacity-100"
+          >
+            <img
+              src="/images/benji-logo-2.png"
+              alt="Talk To Benji"
+              className="h-11 w-11 rounded-full shadow-sm"
+            />
+            <span className="mt-2.5 text-[13px] font-medium text-[#6aa9d6]">
+              Maak ook een gedenkplek
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <style jsx>{`
+        .gp-root {
+          background: linear-gradient(
+            180deg,
+            #faf7f2 0%,
+            #f4f1ec 42%,
+            #eef1f5 100%
+          );
+        }
+        /* Zachte lucht */
+        .gp-sky {
+          background: linear-gradient(
+            180deg,
+            #8ebbe8 0%,
+            #a7cbee 32%,
+            #c7def2 60%,
+            #e4eef1 85%,
+            #faf7f2 100%
+          );
+        }
+        .gp-cloud {
+          position: absolute;
+          border-radius: 50%;
+          background: radial-gradient(
+            ellipse at center,
+            rgba(255, 255, 255, 0.9) 0%,
+            rgba(255, 255, 255, 0.5) 45%,
+            rgba(255, 255, 255, 0) 72%
+          );
+          filter: blur(7px);
+          pointer-events: none;
+          animation: gp-drijf 32s ease-in-out infinite alternate;
+        }
+        .gp-cloud--1 {
+          top: 26px;
+          left: -30px;
+          width: 200px;
+          height: 72px;
+        }
+        .gp-cloud--2 {
+          top: 72px;
+          right: -20px;
+          width: 168px;
+          height: 60px;
+          opacity: 0.85;
+          animation-duration: 40s;
+          animation-direction: alternate-reverse;
+        }
+        .gp-cloud--3 {
+          top: 128px;
+          left: 48px;
+          width: 150px;
+          height: 48px;
+          opacity: 0.6;
+          animation-duration: 46s;
+        }
+        @keyframes gp-drijf {
+          from { transform: translateX(-8px); }
+          to { transform: translateX(10px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .gp-cloud { animation: none; }
+        }
+      `}</style>
+    </div>
+  );
+}

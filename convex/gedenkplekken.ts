@@ -1,0 +1,308 @@
+/**
+ * Gedenkplekken: aanmaken, tonen (publiek + beheer), herinneringen plaatsen en
+ * modereren, hartjes. De maker beheert via een geheime sleutel (beheertoken) —
+ * geen admin, geen inlog.
+ */
+import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+
+/** Woorden die nooit een slug mogen worden (bestaande top-level routes + risico). */
+const GERESERVEERD = new Set([
+  "admin", "account", "afscheid", "afspraak", "algemene-voorwaarden", "alleen-dragen",
+  "api", "bedankt", "benji", "benji-nacht", "benji-start", "betaald", "betalen", "blog",
+  "cadeau-inwisselen", "chat", "contact", "even-houvast", "faq", "gedenkplek", "gesprek",
+  "home-concept", "houvast", "icon", "inloggen", "kennismaking", "layout", "media",
+  "midden-in-de-nacht", "mijn-gesprekken", "na-verlies", "niet-alleen", "niet-alleen-a",
+  "niet-alleen-b", "niet-alleen-betaald", "niet-alleen-nl", "not-found", "over-ien",
+  "page", "plan", "prijzen", "privacy", "registreren", "robots", "sitemap",
+  "talk-to-people", "thema", "verificeer-email", "voor-jou", "waarom-benji",
+  "wachtwoord-resetten", "wachtwoord-vergeten", "wat-kost-benji", "favicon", "public",
+  "_next", "manifest",
+]);
+
+function slugify(input: string): string {
+  return (input || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "") // accenten weg
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+}
+
+function willekeurigeToken(): string {
+  const alf = "abcdefghijklmnopqrstuvwxyz0123456789";
+  let s = "";
+  for (let i = 0; i < 24; i++) s += alf[Math.floor(Math.random() * alf.length)];
+  return s;
+}
+
+async function isVrij(ctx: any, slug: string): Promise<boolean> {
+  if (!slug || GERESERVEERD.has(slug)) return false;
+  const bestaand = await ctx.db
+    .query("gedenkplekken")
+    .withIndex("by_slug", (q: any) => q.eq("slug", slug))
+    .first();
+  return !bestaand;
+}
+
+async function vormPlek(ctx: any, plek: any, berichten: any[], beheer: boolean) {
+  const fotoUrl = plek.hoofdfotoStorageId
+    ? await ctx.storage.getUrl(plek.hoofdfotoStorageId)
+    : null;
+  const items = await Promise.all(
+    berichten.map(async (b) => ({
+      id: b._id,
+      naam: b.naam,
+      tekst: b.tekst,
+      fotoUrl: b.fotoStorageId ? await ctx.storage.getUrl(b.fotoStorageId) : null,
+      goedgekeurd: b.goedgekeurd,
+      aangemaakt: b.aangemaakt,
+    }))
+  );
+  return {
+    slug: plek.slug,
+    type: plek.type,
+    naam: plek.naam,
+    vanaf: plek.vanaf ?? null,
+    tot: plek.tot ?? null,
+    herinnering: plek.herinnering,
+    fotoUrl,
+    zichtbaarheid: plek.zichtbaarheid,
+    betaald: plek.betaald,
+    hartjes: plek.hartjes,
+    berichten: items,
+    beheer,
+  };
+}
+
+/** Upload-URL voor een foto (hoofdfoto of bij een herinnering). */
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => await ctx.storage.generateUploadUrl(),
+});
+
+/** Live check tijdens het typen: is deze naam-link vrij? Zo niet: suggesties. */
+export const slugCheck = query({
+  args: { gewenst: v.string() },
+  handler: async (ctx, { gewenst }) => {
+    const basis = slugify(gewenst);
+    if (!basis) return { slug: "", beschikbaar: false, suggesties: [] as string[] };
+    if (await isVrij(ctx, basis)) return { slug: basis, beschikbaar: true, suggesties: [] };
+
+    const kandidaten = [
+      `onze-${basis}`,
+      `lieve-${basis}`,
+      `${basis}-voor-altijd`,
+      `${basis}-herinnering`,
+      `${basis}-2`,
+      `${basis}-3`,
+    ].map(slugify);
+    const suggesties: string[] = [];
+    for (const k of kandidaten) {
+      if (await isVrij(ctx, k)) {
+        suggesties.push(k);
+        if (suggesties.length >= 3) break;
+      }
+    }
+    return { slug: basis, beschikbaar: false, suggesties };
+  },
+});
+
+/** Maak een nieuwe gedenkplek. Geeft de slug + de geheime beheersleutel terug. */
+export const maakPlek = mutation({
+  args: {
+    type: v.union(v.literal("huisdier"), v.literal("mens")),
+    naam: v.string(),
+    gewensteSlug: v.string(),
+    vanaf: v.optional(v.string()),
+    tot: v.optional(v.string()),
+    herinnering: v.string(),
+    hoofdfotoStorageId: v.optional(v.id("_storage")),
+    zichtbaarheid: v.union(v.literal("link"), v.literal("openbaar")),
+    makerEmail: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const naam = args.naam.trim();
+    if (!naam) throw new Error("Naam is verplicht");
+    if (!args.herinnering.trim()) throw new Error("Herinnering is verplicht");
+
+    let slug = slugify(args.gewensteSlug || naam) || "gedenkplek";
+    if (!(await isVrij(ctx, slug))) {
+      let i = 2;
+      while (i < 1000 && !(await isVrij(ctx, `${slug}-${i}`))) i++;
+      slug = `${slug}-${i}`;
+    }
+
+    const beheertoken = willekeurigeToken();
+    await ctx.db.insert("gedenkplekken", {
+      slug,
+      type: args.type,
+      naam,
+      vanaf: args.vanaf?.trim() || undefined,
+      tot: args.tot?.trim() || undefined,
+      herinnering: args.herinnering.trim(),
+      hoofdfotoStorageId: args.hoofdfotoStorageId,
+      beheertoken,
+      makerEmail: args.makerEmail?.trim() || undefined,
+      zichtbaarheid: args.zichtbaarheid,
+      betaald: false,
+      hartjes: 0,
+      aangemaakt: Date.now(),
+    });
+    return { slug, beheertoken };
+  },
+});
+
+/** Publieke plek: alleen goedgekeurde herinneringen. */
+export const getBySlug = query({
+  args: { slug: v.string() },
+  handler: async (ctx, { slug }) => {
+    const plek = await ctx.db
+      .query("gedenkplekken")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .first();
+    if (!plek) return null;
+    const alle = await ctx.db
+      .query("gedenkBerichten")
+      .withIndex("by_gedenkplek", (q) => q.eq("gedenkplekId", plek._id))
+      .collect();
+    const zichtbaar = alle
+      .filter((b) => b.goedgekeurd)
+      .sort((a, b) => b.aangemaakt - a.aangemaakt);
+    return await vormPlek(ctx, plek, zichtbaar, false);
+  },
+});
+
+/** Beheer-stand: plek + álle herinneringen (incl. wachtrij). Vereist de sleutel. */
+export const getBeheer = query({
+  args: { slug: v.string(), sleutel: v.string() },
+  handler: async (ctx, { slug, sleutel }) => {
+    const plek = await ctx.db
+      .query("gedenkplekken")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .first();
+    if (!plek || plek.beheertoken !== sleutel) return null;
+    const alle = (
+      await ctx.db
+        .query("gedenkBerichten")
+        .withIndex("by_gedenkplek", (q) => q.eq("gedenkplekId", plek._id))
+        .collect()
+    ).sort((a, b) => b.aangemaakt - a.aangemaakt);
+    return await vormPlek(ctx, plek, alle, true);
+  },
+});
+
+/** Bezoeker plaatst een herinnering. Staat standaard in de wacht. */
+export const plaatsBericht = mutation({
+  args: {
+    slug: v.string(),
+    naam: v.string(),
+    tekst: v.string(),
+    fotoStorageId: v.optional(v.id("_storage")),
+  },
+  handler: async (ctx, args) => {
+    const plek = await ctx.db
+      .query("gedenkplekken")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .first();
+    if (!plek) throw new Error("Plek niet gevonden");
+    const naam = args.naam.trim();
+    const tekst = args.tekst.trim();
+    if (!naam || !tekst) throw new Error("Naam en tekst zijn verplicht");
+
+    await ctx.db.insert("gedenkBerichten", {
+      gedenkplekId: plek._id,
+      naam,
+      tekst,
+      fotoStorageId: args.fotoStorageId,
+      goedgekeurd: false,
+      aangemaakt: Date.now(),
+    });
+    // Vervolg (M1): mailtje naar plek.makerEmail als seintje om goed te keuren.
+    return { ok: true };
+  },
+});
+
+/** Hartje loslaten: teller +1. */
+export const laatHartjeLos = mutation({
+  args: { slug: v.string() },
+  handler: async (ctx, { slug }) => {
+    const plek = await ctx.db
+      .query("gedenkplekken")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .first();
+    if (!plek) throw new Error("Plek niet gevonden");
+    await ctx.db.patch(plek._id, { hartjes: plek.hartjes + 1 });
+    return { hartjes: plek.hartjes + 1 };
+  },
+});
+
+/** Maker keurt een herinnering goed (inline, via de sleutel). */
+export const keurBerichtGoed = mutation({
+  args: { berichtId: v.id("gedenkBerichten"), sleutel: v.string() },
+  handler: async (ctx, { berichtId, sleutel }) => {
+    const bericht = await ctx.db.get(berichtId);
+    if (!bericht) throw new Error("Bericht niet gevonden");
+    const plek = await ctx.db.get(bericht.gedenkplekId);
+    if (!plek || plek.beheertoken !== sleutel) throw new Error("Geen toegang");
+    await ctx.db.patch(berichtId, { goedgekeurd: true });
+    return { ok: true };
+  },
+});
+
+/** Maker verwijdert de héle plek (incl. herinneringen en foto's). Via de sleutel. */
+export const verwijderPlek = mutation({
+  args: { slug: v.string(), sleutel: v.string() },
+  handler: async (ctx, { slug, sleutel }) => {
+    const plek = await ctx.db
+      .query("gedenkplekken")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .first();
+    if (!plek || plek.beheertoken !== sleutel) throw new Error("Geen toegang");
+
+    const berichten = await ctx.db
+      .query("gedenkBerichten")
+      .withIndex("by_gedenkplek", (q) => q.eq("gedenkplekId", plek._id))
+      .collect();
+    for (const b of berichten) {
+      if (b.fotoStorageId) {
+        try {
+          await ctx.storage.delete(b.fotoStorageId);
+        } catch {
+          /* al weg */
+        }
+      }
+      await ctx.db.delete(b._id);
+    }
+    if (plek.hoofdfotoStorageId) {
+      try {
+        await ctx.storage.delete(plek.hoofdfotoStorageId);
+      } catch {
+        /* al weg */
+      }
+    }
+    await ctx.db.delete(plek._id);
+    return { ok: true };
+  },
+});
+
+/** Maker verwijdert een herinnering (inline, via de sleutel). */
+export const verwijderBericht = mutation({
+  args: { berichtId: v.id("gedenkBerichten"), sleutel: v.string() },
+  handler: async (ctx, { berichtId, sleutel }) => {
+    const bericht = await ctx.db.get(berichtId);
+    if (!bericht) return { ok: true };
+    const plek = await ctx.db.get(bericht.gedenkplekId);
+    if (!plek || plek.beheertoken !== sleutel) throw new Error("Geen toegang");
+    if (bericht.fotoStorageId) {
+      try {
+        await ctx.storage.delete(bericht.fotoStorageId);
+      } catch {
+        /* foto al weg: niets doen */
+      }
+    }
+    await ctx.db.delete(berichtId);
+    return { ok: true };
+  },
+});
