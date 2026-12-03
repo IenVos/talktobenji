@@ -385,12 +385,28 @@ function KlaarScherm({ slug, beheertoken }: { slug: string; beheertoken: string 
             onKopieer={() => kopieer("plek", plekUrl)}
           />
           <LinkBlok
-            titel="Reservelink om zelf te beheren op een ander apparaat — bewaar deze"
+            titel="Reservelink om zelf te beheren op een ander apparaat (bewaar deze)"
             waarde={beheerUrl}
             gekopieerd={gekopieerd === "beheer"}
             onKopieer={() => kopieer("beheer", beheerUrl)}
             geheim
           />
+        </div>
+
+        {/* Tip: plek op het beginscherm zetten → opent volledig scherm als een app */}
+        <div className="mt-6 rounded-xl border border-stone-200 bg-white p-4 text-left">
+          <span className="block text-[13px] font-medium text-stone-600">
+            Tip: zet de plek op je beginscherm
+          </span>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-stone-500">
+            Dan opent de gedenkplek als een eigen app, helemaal schermvullend zonder
+            balken eromheen. Open de plek op je telefoon, tik op de deelknop en kies
+            {" "}
+            <span className="font-medium text-stone-600">
+              &ldquo;Zet op beginscherm&rdquo;
+            </span>
+            . Op de iPhone gaat dit via Safari.
+          </p>
         </div>
       </div>
     </main>
