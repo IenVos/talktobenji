@@ -11,13 +11,12 @@ type ZwevHart = { id: number; x: number; drift: number; dur: number; scale: numb
  * In de voorbeeldpagina puur lokaal; op de echte plek geef je `onLosgelaten` mee.
  */
 export function HartLoslaten({
-  beginCount,
+  count,
   onLosgelaten,
 }: {
-  beginCount: number;
+  count: number;
   onLosgelaten?: () => Promise<void> | void;
 }) {
-  const [count, setCount] = useState(beginCount);
   const [harten, setHarten] = useState<ZwevHart[]>([]);
   const idRef = useRef(0);
 
@@ -31,7 +30,6 @@ export function HartLoslaten({
       scale: 0.7 + Math.random() * 0.5,
     };
     setHarten((h) => [...h, nieuw]);
-    setCount((c) => c + 1);
     if (onLosgelaten) void onLosgelaten();
     window.setTimeout(() => {
       setHarten((h) => h.filter((x) => x.id !== id));

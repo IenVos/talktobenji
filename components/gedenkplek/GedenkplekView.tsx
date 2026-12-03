@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HartLoslaten } from "./HartLoslaten";
 
 /** Warme, humanistische serif voor naam/datums/herinnering. Keepsake-gevoel. */
@@ -52,6 +52,107 @@ function tijdGeleden(ms: number) {
   return `${jaren} ${jaren === 1 ? "jaar" : "jaar"} geleden`;
 }
 
+/** Vaste pseudo-random plek/ritme per sterretje (stabiel tussen renders). */
+function sterPositie(i: number) {
+  const a = Math.sin((i + 1) * 12.9898) * 43758.5453;
+  const b = Math.sin((i + 1) * 78.233) * 12543.123;
+  const fx = a - Math.floor(a);
+  const fy = b - Math.floor(b);
+  return {
+    left: 5 + fx * 90, // 5–95%
+    top: 5 + fy * 66, // 5–71% van de lucht
+    size: 7 + Math.round(fx * 7), // 7–14px
+    dur: 2.4 + fx * 2.8, // twinkel-duur 2.4–5.2s
+    delay: fy * 3, // 0–3s versprongen
+  };
+}
+
+/** De lucht met twinkelende sterretjes: één per losgelaten hartje. */
+function Sterrenhemel({ aantal }: { aantal: number }) {
+  const n = Math.min(Math.max(aantal, 0), 80);
+  return (
+    <div className="gp-sterren" aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => {
+        const p = sterPositie(i);
+        return (
+          <span
+            key={i}
+            className="gp-ster"
+            style={
+              {
+                left: `${p.left}%`,
+                top: `${p.top}%`,
+                width: p.size,
+                height: p.size,
+                ["--tw-dur" as any]: `${p.dur}s`,
+                ["--tw-delay" as any]: `${p.delay}s`,
+              } as React.CSSProperties
+            }
+          >
+            <svg viewBox="0 0 24 24" width="100%" height="100%">
+              <path
+                d="M12 2.5 L13.7 10.3 L21.5 12 L13.7 13.7 L12 21.5 L10.3 13.7 L2.5 12 L10.3 10.3 Z"
+                fill="#fffdf2"
+              />
+            </svg>
+          </span>
+        );
+      })}
+      <style jsx>{`
+        .gp-sterren {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+        }
+        .gp-ster {
+          position: absolute;
+          display: block;
+          transform: translate(-50%, -50%);
+          filter: drop-shadow(0 0 3px rgba(255, 250, 230, 0.9));
+          opacity: 0;
+          animation-name: gp-ster-in, gp-ster-tw;
+          animation-duration: 0.8s, var(--tw-dur);
+          animation-timing-function: ease-out, ease-in-out;
+          animation-iteration-count: 1, infinite;
+          animation-fill-mode: both, none;
+          animation-delay: 0s, calc(0.8s + var(--tw-delay));
+        }
+        @keyframes gp-ster-in {
+          0% {
+            opacity: 0;
+            transform: translate(-50%, calc(-50% + 30px)) scale(0.2) rotate(-20deg);
+          }
+          70% {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.3) rotate(4deg);
+          }
+          100% {
+            opacity: 0.9;
+            transform: translate(-50%, -50%) scale(1) rotate(0deg);
+          }
+        }
+        @keyframes gp-ster-tw {
+          0%,
+          100% {
+            opacity: 0.35;
+            transform: translate(-50%, -50%) scale(0.82);
+          }
+          50% {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.14);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .gp-ster {
+            animation: none;
+            opacity: 0.85;
+          }
+        }
+      `}</style>
+    </div>
+  );
+}
+
 function BerichtInhoud({ b }: { b: GedenkBericht }) {
   return (
     <>
@@ -99,6 +200,13 @@ export function GedenkplekView({
   const [fotoBezig, setFotoBezig] = useState(false);
   const [fotoGroot, setFotoGroot] = useState(false);
   const hoofdfotoInput = useRef<HTMLInputElement>(null);
+
+  // Aantal losgelaten hartjes = aantal sterretjes aan de hemel. Optimistisch
+  // ophogen bij een tik; de server-telling (reactief) haalt het in.
+  const [hartCount, setHartCount] = useState(data.kaarsjesCount);
+  useEffect(() => {
+    setHartCount((c) => Math.max(c, data.kaarsjesCount));
+  }, [data.kaarsjesCount]);
   const berichtFotoInput = useRef<HTMLInputElement>(null);
 
   const wachtend = beheer ? data.berichten.filter((b) => b.goedgekeurd === false) : [];
@@ -178,6 +286,8 @@ export function GedenkplekView({
           <div className="gp-cloud gp-cloud--1" />
           <div className="gp-cloud gp-cloud--2" />
           <div className="gp-cloud gp-cloud--3" />
+          {/* elk losgelaten hartje is een sterretje dat blijft twinkelen */}
+          <Sterrenhemel aantal={hartCount} />
           {/* vloeiend naar de warme achtergrond eronder */}
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#faf7f2]" />
         </div>
@@ -252,7 +362,13 @@ export function GedenkplekView({
 
         {/* Hartje loslaten */}
         <div className="mt-12 px-6">
-          <HartLoslaten beginCount={data.kaarsjesCount} onLosgelaten={onHartje} />
+          <HartLoslaten
+            count={hartCount}
+            onLosgelaten={() => {
+              setHartCount((c) => c + 1);
+              return onHartje?.();
+            }}
+          />
         </div>
 
         {/* Herinneringenmuur */}
