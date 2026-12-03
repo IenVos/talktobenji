@@ -5,6 +5,7 @@
  */
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 
 /** Woorden die nooit een slug mogen worden (bestaande top-level routes + risico). */
 const GERESERVEERD = new Set([
@@ -219,7 +220,19 @@ export const plaatsBericht = mutation({
       goedgekeurd: false,
       aangemaakt: Date.now(),
     });
-    // Vervolg (M1): mailtje naar plek.makerEmail als seintje om goed te keuren.
+
+    // Seintje-mail aan de maker (als er een adres is). Draait los van deze
+    // mutatie: een mislukte mail blokkeert het plaatsen nooit.
+    if (plek.makerEmail) {
+      await ctx.scheduler.runAfter(0, internal.emails.sendGedenkSeintje, {
+        naar: plek.makerEmail,
+        plekNaam: plek.naam,
+        slug: plek.slug,
+        beheertoken: plek.beheertoken,
+        vanWie: naam,
+        tekst,
+      });
+    }
     return { ok: true };
   },
 });
