@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const indexeren = plek.zichtbaarheid === "openbaar";
   return {
-    title: `${plek.naam} — gedenkplek`,
+    title: `${plek.naam} — Troostplek`,
     description: plek.herinnering?.slice(0, 160) || undefined,
     robots: { index: indexeren, follow: indexeren },
     alternates: { canonical: `https://www.talktobenji.com/${plek.slug}` },
@@ -42,11 +42,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     other: { "mobile-web-app-capable": "yes" },
     openGraph: {
-      title: `${plek.naam} — gedenkplek`,
+      title: `${plek.naam} — Troostplek`,
       url: `https://www.talktobenji.com/${plek.slug}`,
       siteName: "Talk To Benji",
       // og:image komt uit app/[slug]/opengraph-image.tsx: de lucht met de foto.
       type: "profile",
+    },
+    // Twitter-tags expliciet overschrijven: anders erft de plek het Benji-logo
+    // uit de root-layout. Nu grote kaart met de plek-foto zelf.
+    twitter: {
+      card: "summary_large_image",
+      title: `${plek.naam} — Troostplek`,
+      description: plek.herinnering?.slice(0, 160) || undefined,
+      images: [`https://www.talktobenji.com/${plek.slug}/opengraph-image`],
     },
   };
 }

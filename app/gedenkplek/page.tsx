@@ -68,6 +68,10 @@ export default function MaakGedenkplekPage() {
     setFout(null);
     if (!naam.trim()) return setFout("Vul een naam in.");
     if (!herinnering.trim()) return setFout("Schrijf een herinnering.");
+    if (!email.trim())
+      return setFout("Vul je e-mailadres in, dan sturen we je de link naar je plek.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      return setFout("Controleer je e-mailadres.");
     setBezig(true);
     try {
       let hoofdfotoStorageId: string | undefined;
@@ -108,11 +112,32 @@ export default function MaakGedenkplekPage() {
     <main className="min-h-screen bg-gradient-to-b from-[#faf7f2] to-[#eef1f5] px-5 py-10">
       <div className="mx-auto max-w-[460px]">
         <h1 style={serif} className="text-center text-[30px] text-stone-800">
-          Maak een gedenkplek
+          Maak een Troostplek
         </h1>
-        <p className="mt-2 text-center text-[15px] leading-relaxed text-stone-500">
-          Een warme plek om samen te herinneren.
+        <p className="mx-auto mt-2 max-w-[360px] text-center text-[15px] leading-relaxed text-stone-500 [text-wrap:balance]">
+          Een warme, deelbare plek om samen te herinneren en steun te vinden.
         </p>
+
+        <div className="mt-6 rounded-2xl border border-stone-200 bg-white/70 p-5 text-left">
+          <p className="text-[14px] leading-relaxed text-stone-600">
+            Voor een geliefd huisdier, een dierbare die je verloor, of iemand of
+            iets dat je mist. Een plek voor momenten waarop woorden tekortschieten.
+          </p>
+          <ol className="mt-4 space-y-2 text-[14px] text-stone-600">
+            <li>
+              <span className="font-medium text-stone-700">1.</span> Maak de plek
+              met een foto en een paar woorden.
+            </li>
+            <li>
+              <span className="font-medium text-stone-700">2.</span> Deel de link
+              met familie en vrienden.
+            </li>
+            <li>
+              <span className="font-medium text-stone-700">3.</span> Samen plaatsen
+              jullie herinneringen en lieve woorden.
+            </li>
+          </ol>
+        </div>
 
         <div className="mt-8 space-y-5">
           {/* Foto */}
@@ -214,8 +239,8 @@ export default function MaakGedenkplekPage() {
             )}
           </Veld>
 
-          {/* Datums */}
-          <div className="flex gap-3">
+          {/* Datums (op klein scherm onder elkaar zodat een hele datum niet afbreekt) */}
+          <div className="flex flex-col gap-3 sm:flex-row">
             <Veld label="Van" klein>
               <input
                 value={vanaf}
@@ -265,14 +290,18 @@ export default function MaakGedenkplekPage() {
             </div>
           </Veld>
 
-          <Veld label="Je e-mail (optioneel)">
+          <Veld label="Je e-mail">
             <input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="voor een seintje bij nieuwe herinneringen"
+              placeholder="jij@voorbeeld.nl"
               type="email"
               className={invoer}
             />
+            <span className="mt-1 block text-[12px] text-stone-400">
+              We sturen je de link naar je plek en een seintje bij nieuwe
+              herinneringen.
+            </span>
           </Veld>
 
           {fout && (
@@ -287,7 +316,7 @@ export default function MaakGedenkplekPage() {
             disabled={bezig}
             className="w-full rounded-xl bg-[#6aa9d6] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a97c4] disabled:opacity-50"
           >
-            {bezig ? "Bezig met maken…" : "Maak de gedenkplek"}
+            {bezig ? "Bezig met maken…" : "Maak de Troostplek"}
           </button>
         </div>
       </div>
@@ -374,7 +403,7 @@ function KlaarScherm({ slug, beheertoken }: { slug: string; beheertoken: string 
           href={`/${slug}`}
           className="mt-6 inline-block w-full rounded-xl bg-[#6aa9d6] px-4 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#5a97c4]"
         >
-          Bekijk en beheer de gedenkplek
+          Bekijk en beheer de Troostplek
         </a>
 
         <div className="mt-8 space-y-4 text-left">
@@ -399,7 +428,7 @@ function KlaarScherm({ slug, beheertoken }: { slug: string; beheertoken: string 
             Tip: zet de plek op je beginscherm
           </span>
           <p className="mt-1.5 text-[13px] leading-relaxed text-stone-500">
-            Dan opent de gedenkplek als een eigen app, helemaal schermvullend zonder
+            Dan opent de Troostplek als een eigen app, helemaal schermvullend zonder
             balken eromheen. Open de plek op je telefoon, tik op de deelknop en kies
             {" "}
             <span className="font-medium text-stone-600">

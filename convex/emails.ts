@@ -147,6 +147,47 @@ export const sendGedenkSeintje = internalAction({
   },
 });
 
+export const sendGedenkWelkom = internalAction({
+  args: {
+    naar: v.string(),
+    plekNaam: v.string(),
+    slug: v.string(),
+    beheertoken: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const RESEND_API_KEY = process.env.RESEND_API_KEY;
+    if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY niet geconfigureerd");
+
+    const plekUrl = `https://www.talktobenji.com/${args.slug}`;
+    const beheerUrl = `https://www.talktobenji.com/${args.slug}?sleutel=${args.beheertoken}`;
+    const plekNaam = escapeHtml(args.plekNaam);
+
+    const html = `
+      <div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: 0 auto; color: #2d3748; background: #faf7f2; padding: 32px 26px; border-radius: 16px;">
+        <p style="font-size: 16px; line-height: 1.7; margin: 0 0 4px;">De Troostplek voor <strong>${plekNaam}</strong> staat klaar.</p>
+        <p style="font-size: 15px; line-height: 1.7; margin: 0 0 4px;">Deel deze link met familie en vrienden. Zij kunnen een herinnering of een lief woord achterlaten. Jij bekijkt elke herinnering voordat die zichtbaar wordt.</p>
+        <div style="margin: 24px 0 8px;">
+          <a href="${plekUrl}" style="background-color: #6aa9d6; color: #ffffff; padding: 13px 28px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-block;">Bekijk de Troostplek</a>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #eee7dc; border-radius: 12px; padding: 16px 18px; margin: 20px 0;">
+          <p style="margin: 0 0 6px; font-weight: 600; font-size: 14px; color: #4a5568;">Link om te delen</p>
+          <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: #5a6472; word-break: break-all;">${plekUrl}</p>
+          <p style="margin: 0 0 6px; font-weight: 600; font-size: 14px; color: #4a5568;">Link om zelf te beheren (bewaar deze)</p>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #5a6472; word-break: break-all;">${beheerUrl}</p>
+        </div>
+        <p style="font-size: 12px; color: #a7a097; margin-top: 26px; border-top: 1px solid #ece5d9; padding-top: 16px; line-height: 1.6;">Je krijgt deze mail omdat je deze Troostplek hebt gemaakt op Talk To Benji. Bewaar hem goed: met de beheer-link kom je altijd bij je plek, ook op een ander apparaat.</p>
+      </div>
+    `;
+
+    await sendEmail({
+      to: args.naar,
+      subject: `De Troostplek voor ${args.plekNaam} staat klaar`,
+      html,
+      apiKey: RESEND_API_KEY,
+    });
+  },
+});
+
 export const sendTrialDayFiveReminder = internalAction({
   args: {
     email: v.string(),

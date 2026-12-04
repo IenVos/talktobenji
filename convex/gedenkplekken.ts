@@ -151,6 +151,18 @@ export const maakPlek = mutation({
       hartjes: 0,
       aangemaakt: Date.now(),
     });
+
+    // Stuur de maker meteen een mail met de deel- en beheer-link.
+    const email = args.makerEmail?.trim();
+    if (email) {
+      await ctx.scheduler.runAfter(0, internal.emails.sendGedenkWelkom, {
+        naar: email,
+        plekNaam: naam,
+        slug,
+        beheertoken,
+      });
+    }
+
     return { slug, beheertoken };
   },
 });

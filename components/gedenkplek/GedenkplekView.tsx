@@ -788,7 +788,7 @@ export function GedenkplekView({
           </p>
           <a
             href="/gedenkplek"
-            aria-label="Maak ook een gedenkplek"
+            aria-label="Maak ook een Troostplek"
             className="mt-3 flex flex-col items-center opacity-90 transition hover:opacity-100"
           >
             <img
@@ -797,7 +797,7 @@ export function GedenkplekView({
               className="h-11 w-11 rounded-full shadow-sm"
             />
             <span className="mt-2.5 text-[13px] font-medium text-[#6aa9d6]">
-              Maak ook een gedenkplek
+              Maak ook een Troostplek
             </span>
           </a>
         </div>
