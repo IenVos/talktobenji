@@ -1,15 +1,50 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useConvexConnectionState } from "convex/react";
 
 /**
- * Toont een melding wanneer er geen verbinding is met Convex (offline/geen internet).
+ * Toont een melding wanneer er écht langdurig geen verbinding is met Convex.
+ *
+ * Convex sluit de WebSocket bij het wisselen van tab/app of na wat inactiviteit
+ * (vooral op mobiel) en verbindt daarna vanzelf weer. Zonder marge zou de balk
+ * bij elke korte herverbinding verschijnen terwijl het internet prima is. We
+ * wachten daarom een paar seconden voordat we de melding tonen, en verbergen
+ * 'm meteen zodra de verbinding terug is.
  */
+const MARGE_MS = 8000;
+
 export function ConnectionBanner() {
   const connectionState = useConvexConnectionState();
-  const isDisconnected = connectionState.hasEverConnected && !connectionState.isWebSocketConnected;
+  const verbroken =
+    connectionState.hasEverConnected && !connectionState.isWebSocketConnected;
 
-  if (!isDisconnected) return null;
+  const [toon, setToon] = useState(false);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (verbroken) {
+      // Pas tonen als de verbinding MARGE_MS lang weg blijft.
+      if (timer.current === null) {
+        timer.current = window.setTimeout(() => setToon(true), MARGE_MS);
+      }
+    } else {
+      // Weer verbonden: teller resetten en meteen verbergen.
+      if (timer.current !== null) {
+        window.clearTimeout(timer.current);
+        timer.current = null;
+      }
+      setToon(false);
+    }
+    return () => {
+      if (timer.current !== null) {
+        window.clearTimeout(timer.current);
+        timer.current = null;
+      }
+    };
+  }, [verbroken]);
+
+  if (!toon) return null;
 
   return (
     <div
