@@ -27,7 +27,7 @@ export const demoStorm: GedenkplekData = {
     {
       naam: "Sanne",
       tekst:
-        "Wat een lieve, zachte hond was Storm. Ik denk nog vaak aan hem. Sterkte met het missen.",
+        "Wat een lieve, zachte hond was Storm. Ik denk nog vaak aan hem. Sterkte met het missen. 🤍",
       aangemaakt: Date.now() - 2 * dag,
     },
     {
@@ -39,6 +39,11 @@ export const demoStorm: GedenkplekData = {
       aangemaakt: Date.now() - 3 * dag,
     },
     {
+      naam: "Bram",
+      tekst: "Dag lieve Storm. Wat een fijne, trouwe hond was je.",
+      aangemaakt: Date.now() - 4 * dag,
+    },
+    {
       naam: "Ivo",
       tekst:
         "Onze wandeling door het bos, allebei met ons hesje aan. Hij liep altijd trouw naast me, nooit een stap te ver.",
@@ -48,15 +53,20 @@ export const demoStorm: GedenkplekData = {
     },
     {
       naam: "Daan",
-      tekst: "Storm en Noor samen in het zonnetje bij het raam. Twee echte maatjes.",
+      tekst: "Storm en Noor samen in het zonnetje bij het raam. Twee echte maatjes. ☀️",
       fotoUrl: "/gedenkplek-demo/storm-raam.jpg",
       fotoMaat: "klein",
       aangemaakt: Date.now() - 7 * dag,
     },
     {
       naam: "Lisa",
-      tekst: "Vijftien jaar trouw aan je zij. Dag lieve Storm.",
+      tekst: "Vijftien jaar trouw aan je zij. Dag lieve Storm. 🐾",
       aangemaakt: Date.now() - 9 * dag,
+    },
+    {
+      naam: "Anja",
+      tekst: "Rust zacht, lieve Storm. We denken aan je.",
+      aangemaakt: Date.now() - 10 * dag,
     },
     {
       naam: "Louise",
@@ -68,9 +78,8 @@ export const demoStorm: GedenkplekData = {
     },
     {
       naam: "Mirjam",
-      tekst: "Even samen door de rozen. Wat was hij toch een knuffel.",
-      fotoUrl: "/gedenkplek-demo/storm-rozen.jpg",
-      fotoMaat: "groot",
+      tekst:
+        "Een natte neus, een kwispel bij de deur,\neen warme kop, een trouwe geur.\nJe bent er niet, en toch dichtbij,\nin alles om me heen loop jij.",
       aangemaakt: Date.now() - 16 * dag,
     },
     {
