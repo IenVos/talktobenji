@@ -11,7 +11,7 @@ export const demoStorm: GedenkplekData = {
   vanaf: "2006",
   tot: "2021",
   herinnering:
-    "Vijftien jaar lang mijn trouwe maatje. Altijd vrolijk bij de deur, altijd een kop op mijn knie als het even niet ging. Van de sneeuw werd hij gek en in de tuin hield hij alles in de gaten. Dankjewel voor al die mooie jaren, lieve Storm.",
+    "Vijftien jaar lang mijn trouwe maatje. Altijd vrolijk bij de deur, altijd een kop op mijn knie als het even niet ging. Dankjewel voor al die mooie jaren, lieve Storm.",
   fotoUrl: "/gedenkplek-demo/storm-portret.jpg",
   kaarsjesCount: 34,
   kaarsjesNamen: ["Mark", "Sanne", "Mary", "Ivo", "Lisa", "Daan", "Mirjam", "Fleur"],

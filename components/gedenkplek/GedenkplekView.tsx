@@ -246,9 +246,11 @@ function BerichtInhoud({
           {tijdGeleden(b.aangemaakt)}
         </span>
       </div>
-      <p className="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed text-stone-600">
-        {b.tekst}
-      </p>
+      {b.tekst?.trim() && (
+        <p className="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed text-stone-600">
+          {b.tekst}
+        </p>
+      )}
       {b.fotoUrl && (
         <button
           type="button"
