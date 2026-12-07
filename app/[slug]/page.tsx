@@ -25,11 +25,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Echte 404 (geen soft-404): notFound() vóór het streamen aanroepen.
   if (!plek) notFound();
 
-  const indexeren = plek.zichtbaarheid === "openbaar";
+  const openbaar = plek.zichtbaarheid === "openbaar";
   return {
     title: `${plek.naam} — Troostplek`,
     description: plek.herinnering?.slice(0, 160) || undefined,
-    robots: { index: indexeren, follow: indexeren },
+    // Openbaar: overal indexeerbaar. "Alleen met de link": NIET in Google
+    // (googlebot noindex houdt de belofte "niet te vinden in Google" overeind),
+    // maar de generieke robots blijft indexeerbaar zodat WhatsApp/Facebook wél
+    // een deel-preview maken (die slaan 'm over bij een algemene noindex).
+    robots: openbaar
+      ? { index: true, follow: true }
+      : { index: true, follow: true, googleBot: { index: false, follow: false } },
     alternates: { canonical: `https://www.talktobenji.com/${plek.slug}` },
     // "Zet op beginscherm" opent de plek volledig scherm (zonder browserbalken),
     // op iPhone via apple-mobile-web-app-capable; de statusbalk-laag is transparant

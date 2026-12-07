@@ -84,6 +84,7 @@ export function GedenkplekLive({
     herinnering: bron.herinnering,
     fotoUrl: bron.fotoUrl,
     kaarsjesCount: bron.hartjes,
+    betaaldTot: bron.betaaldTot ?? null,
     berichten: bron.berichten.map((b) => ({
       id: b.id,
       naam: b.naam,

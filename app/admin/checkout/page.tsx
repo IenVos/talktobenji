@@ -33,6 +33,7 @@ type CheckoutProduct = {
   buttonText?: string;
   trustText?: string;
   quoteText?: string;
+  prijsLabel?: string;
   termsCheckboxEnabled?: boolean;
   termsShowVoorwaarden?: boolean;
   termsShowPrivacy?: boolean;
@@ -92,6 +93,7 @@ type FormState = {
   buttonText: string;
   trustText: string;
   quoteText: string;
+  prijsLabel: string;
   termsCheckboxEnabled: boolean;
   termsShowVoorwaarden: boolean;
   termsShowPrivacy: boolean;
@@ -210,6 +212,7 @@ const EMPTY_FORM: FormState = {
   buttonText: "",
   trustText: "",
   quoteText: "",
+  prijsLabel: "",
   termsCheckboxEnabled: true,
   termsShowVoorwaarden: true,
   termsShowPrivacy: true,
@@ -433,6 +436,7 @@ export default function AdminCheckoutPage() {
       buttonText: product.buttonText ?? "",
       trustText: product.trustText ?? "",
       quoteText: product.quoteText ?? "",
+      prijsLabel: product.prijsLabel ?? "",
       termsCheckboxEnabled: product.termsCheckboxEnabled ?? true,
       termsShowVoorwaarden: product.termsShowVoorwaarden ?? true,
       termsShowPrivacy: product.termsShowPrivacy ?? true,
@@ -486,6 +490,7 @@ export default function AdminCheckoutPage() {
       buttonText: product.buttonText ?? "",
       trustText: product.trustText ?? "",
       quoteText: product.quoteText ?? "",
+      prijsLabel: product.prijsLabel ?? "",
       termsCheckboxEnabled: product.termsCheckboxEnabled ?? true,
       termsShowVoorwaarden: product.termsShowVoorwaarden ?? true,
       termsShowPrivacy: product.termsShowPrivacy ?? true,
@@ -602,6 +607,7 @@ export default function AdminCheckoutPage() {
         // undefined), zodat weghalen in de admin de tekst echt van de pagina haalt.
         trustText: form.trustText.trim(),
         quoteText: form.quoteText.trim(),
+        prijsLabel: form.prijsLabel.trim(),
         termsCheckboxEnabled: form.termsCheckboxEnabled,
         termsShowVoorwaarden: form.termsShowVoorwaarden,
         termsShowPrivacy: form.termsShowPrivacy,
@@ -970,6 +976,16 @@ export default function AdminCheckoutPage() {
                   placeholder="Start mijn reis"
                   value={form.buttonText}
                   onChange={set("buttonText")}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelSmClass}>Prijslabel <span className="font-normal text-gray-400">(leeg = "Eenmalig"; bijv. "Per jaar" of "1 jaar online")</span></label>
+                <input
+                  type="text"
+                  placeholder="Eenmalig"
+                  value={form.prijsLabel}
+                  onChange={set("prijsLabel")}
                   className={inputClass}
                 />
               </div>

@@ -1202,6 +1202,7 @@ export default defineSchema({
     priceInCents: v.number(),
     stripePriceId: v.optional(v.string()),
     subscriptionType: v.string(), // "alles_in_1" | "niet_alleen" | etc.
+    prijsLabel: v.optional(v.string()), // Label bij de prijs op de betaalpagina (leeg = "Eenmalig"). Bijv. "Per jaar".
     buttonText: v.optional(v.string()),
     trustText: v.optional(v.string()), // geruststelling onder de betaalknop (bijv. "Veilig betalen · geen abonnement")
     quoteText: v.optional(v.string()), // geruststellende quote bóven de betaalknop (aanpasbaar per product)
@@ -1623,6 +1624,7 @@ export default defineSchema({
     makerEmail: v.optional(v.string()),                 // voor de goedkeur-seintjes
     zichtbaarheid: v.union(v.literal("link"), v.literal("openbaar")),
     betaald: v.boolean(),                               // Milestone 2
+    betaaldTot: v.optional(v.number()),                 // M2 jaarmodel: vervaldatum (ms). Leeg = nog nooit betaald.
     hartjes: v.number(),                                // teller losgelaten hartjes
     aangemaakt: v.number(),
   })

@@ -213,6 +213,84 @@ export async function POST(req: NextRequest) {
     const vatAmountCents = metaVatAmountCents ? parseInt(metaVatAmountCents, 10) : undefined;
     const basePriceCents = metaBasePriceCents ? parseInt(metaBasePriceCents, 10) : undefined;
 
+    // ── Troostplek (gedenkplek): jaarbetaling ──
+    // Geïsoleerd en vóór de abonnement/Niet Alleen-logica: een Troostplek-betaling
+    // houdt alleen díe ene plek een jaar online en verleent verder geen toegang.
+    const gedenkplekSlug = pi.metadata.gedenkplek_slug;
+    if (gedenkplekSlug) {
+      try {
+        await convex.mutation(api.gedenkplekken.verlengBetaling, {
+          webhookSecret: (process.env.STRIPE_INTERNAL_SECRET ?? process.env.KENNISSHOP_WEBHOOK_SECRET)!,
+          slug: gedenkplekSlug,
+          dagen: 365,
+        });
+      } catch (err: any) {
+        console.error("[Troostplek] verlengen mislukt:", err?.message);
+      }
+
+      // Bevestiging + factuur naar de koper (zelfde factuur-plumbing als elders).
+      if (email && process.env.RESEND_API_KEY) {
+        try {
+          const resend = new Resend(process.env.RESEND_API_KEY);
+          const invoiceNr = await volgFactuurnummer(pi.id, metaInvoiceNumber || `TTB-${new Date().getFullYear()}-${pi.id.slice(-6).toUpperCase()}`);
+          const date = new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+          const totalInclBtw = pi.amount / 100;
+          const omschrijving = productName || "Troostplek (1 jaar online)";
+          const voornaam = (name || email).split(" ")[0];
+          const plekUrl = `https://www.talktobenji.com/${gedenkplekSlug}`;
+
+          let attachments: { filename: string; content: string }[] = [];
+          try {
+            const pdfBytes = await buildInvoicePdf({
+              invoiceNr, date, customerName: name || email, customerEmail: email,
+              productName: omschrijving, totalInclBtw, vatRate, vatAmountCents, basePriceCents,
+              isBusiness, customerVatNumber: metaVatNumber,
+            });
+            attachments = [{ filename: `${invoiceNr}.pdf`, content: Buffer.from(pdfBytes).toString("base64") }];
+          } catch (pdfErr: any) {
+            console.error("[PDF] Troostplek-factuur mislukt:", pdfErr?.message);
+          }
+
+          await resend.emails.send({
+            from: "Talk To Benji <noreply@talktobenji.com>",
+            to: email,
+            subject: "Je Troostplek staat een jaar online",
+            html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;color:#2d3748;background:#fdf9f4;padding:32px 24px;">
+              <p style="font-size:16px;margin-bottom:8px;">Hi ${voornaam},</p>
+              <p style="font-size:15px;line-height:1.8;color:#4a5568;">Dankjewel. De Troostplek blijft nu een jaar online, zodat jij en de mensen om je heen er herinneringen kunnen blijven delen.</p>
+              <div style="margin:24px 0;">
+                <a href="${plekUrl}" style="background-color:#6d84a8;color:white;padding:13px 26px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600;display:inline-block;">Naar de plek</a>
+              </div>
+              <p style="font-size:15px;line-height:1.8;color:#4a5568;">Tegen het einde van het jaar krijg je van ons een seintje. Je kunt dan verlengen, of de plek downloaden en verwijderen. Je hoeft nu niets te doen.</p>
+              <p style="font-size:13px;color:#a0aec0;margin-top:24px;">Je factuur (${invoiceNr}) vind je als bijlage bij deze e-mail.</p>
+              <p style="font-size:14px;color:#718096;">Vragen? Stuur een mail naar <a href="mailto:contactmetien@talktobenji.com" style="color:#6d84a8;">contactmetien@talktobenji.com</a>.</p>
+            </div>`,
+            ...(attachments.length > 0 && { attachments }),
+          });
+        } catch (err: any) {
+          console.error("[Resend] Troostplek-bevestiging mislukt:", err?.message);
+        }
+      }
+
+      // Admin-notificatie bij een Troostplek-verkoop.
+      const adminTroost = process.env.ADMIN_NOTIFICATION_EMAIL;
+      if (adminTroost && process.env.RESEND_API_KEY) {
+        const resend = new Resend(process.env.RESEND_API_KEY);
+        const bedrag = `€ ${(pi.amount / 100).toFixed(2).replace(".", ",")}`;
+        await resend.emails.send({
+          from: "TalkToBenji <noreply@talktobenji.com>",
+          to: adminTroost,
+          subject: `💐 Troostplek verlengd: ${bedrag} — ${gedenkplekSlug}`,
+          html: `<div style="font-family:system-ui,sans-serif;padding:24px;color:#2d3748;">
+            <p style="font-size:16px;font-weight:700;margin:0 0 8px 0;">Troostplek een jaar verlengd</p>
+            <p style="font-size:14px;margin:0;">Plek: <strong>${gedenkplekSlug}</strong> · ${bedrag} · ${name || "—"} &lt;${email || "—"}&gt;</p>
+          </div>`,
+        }).catch((err: any) => console.error("[Resend] Troostplek admin-notificatie mislukt:", err?.message));
+      }
+
+      return NextResponse.json({ received: true, gedenkplek: true });
+    }
+
     // ── Cadeau-afhandeling ──
     if (isGift === "true" && email) {
       try {

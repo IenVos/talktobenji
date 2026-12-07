@@ -175,6 +175,7 @@ export const sendGedenkWelkom = internalAction({
           <p style="margin: 0 0 6px; font-weight: 600; font-size: 14px; color: #4a5568;">Link om zelf te beheren (bewaar deze)</p>
           <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #5a6472; word-break: break-all;">${beheerUrl}</p>
         </div>
+        <p style="font-size: 14px; line-height: 1.7; margin: 20px 0 0; color: #5a6472;">Aanmaken en delen is gratis. Wil je de plek online houden, dan is dat 12 euro voor een jaar. We sturen je ruim op tijd een seintje; je kunt dan verlengen, of de plek downloaden en verwijderen. Je hoeft nu niets te doen.</p>
         <p style="font-size: 12px; color: #a7a097; margin-top: 26px; border-top: 1px solid #ece5d9; padding-top: 16px; line-height: 1.6;">Je krijgt deze mail omdat je deze Troostplek hebt gemaakt op Talk To Benji. Bewaar hem goed: met de beheer-link kom je altijd bij je plek, ook op een ander apparaat.</p>
       </div>
     `;

@@ -38,6 +38,11 @@ function willekeurigeToken(): string {
   return s;
 }
 
+/** Zelfde webhook-secret als de rest van de betaalflow (checkoutHerstel/facturen). */
+function secretOk(secret: string): boolean {
+  return secret === (process.env.STRIPE_INTERNAL_SECRET ?? process.env.KENNISSHOP_WEBHOOK_SECRET);
+}
+
 async function isVrij(ctx: any, slug: string): Promise<boolean> {
   if (!slug || GERESERVEERD.has(slug)) return false;
   const bestaand = await ctx.db
@@ -71,6 +76,7 @@ async function vormPlek(ctx: any, plek: any, berichten: any[], beheer: boolean) 
     fotoUrl,
     zichtbaarheid: plek.zichtbaarheid,
     betaald: plek.betaald,
+    betaaldTot: plek.betaaldTot ?? null,
     hartjes: plek.hartjes,
     berichten: items,
     beheer,
@@ -353,6 +359,33 @@ export const verwijderPlek = mutation({
     }
     await ctx.db.delete(plek._id);
     return { ok: true };
+  },
+});
+
+/**
+ * M2 jaarmodel: na een geslaagde betaling (Stripe-webhook) de plek met een jaar
+ * (standaard 365 dagen) online houden. Verlengt vanaf de huidige vervaldatum als
+ * die nog in de toekomst ligt, anders vanaf nu. Beveiligd met het webhook-secret.
+ */
+export const verlengBetaling = mutation({
+  args: {
+    webhookSecret: v.string(),
+    slug: v.string(),
+    dagen: v.optional(v.number()),
+  },
+  handler: async (ctx, { webhookSecret, slug, dagen }) => {
+    if (!secretOk(webhookSecret)) throw new Error("Geen toegang");
+    const plek = await ctx.db
+      .query("gedenkplekken")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .first();
+    if (!plek) throw new Error("Plek niet gevonden");
+    const nu = Date.now();
+    const periode = (dagen && dagen > 0 ? dagen : 365) * 86400000;
+    const basis = plek.betaaldTot && plek.betaaldTot > nu ? plek.betaaldTot : nu;
+    const betaaldTot = basis + periode;
+    await ctx.db.patch(plek._id, { betaald: true, betaaldTot });
+    return { ok: true, betaaldTot, makerEmail: plek.makerEmail ?? null, naam: plek.naam };
   },
 });
 

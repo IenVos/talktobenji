@@ -50,7 +50,13 @@ export async function POST(req: NextRequest) {
     countryCode, vatNumber, benjiAddon,
     addOnPriceInCents, addOnType,
     source, sessionId, verliesType,
+    gedenkplekSlug,
   } = await req.json();
+
+  // Troostplek (gedenkplek): de betaling koppelen aan één specifieke plek, zodat de
+  // webhook die plek een jaar online houdt. Alleen meelezen, nooit de prijs hieruit.
+  const veiligeGedenkplekSlug =
+    typeof gedenkplekSlug === "string" ? gedenkplekSlug.trim().slice(0, 50) : "";
 
   // Verliestype uit de LP-link (algemene NA-checkout). Alleen bekende codes toestaan,
   // zodat er geen willekeurige waarde in de mailreeks belandt.
@@ -227,6 +233,7 @@ export async function POST(req: NextRequest) {
         addon: addonType,
         addon_access_days: String(addonAccessDays),
       }),
+      ...(veiligeGedenkplekSlug && { gedenkplek_slug: veiligeGedenkplekSlug }),
     },
   });
 

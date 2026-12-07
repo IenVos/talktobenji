@@ -14,6 +14,7 @@ export type GedenkBericht = {
   naam: string;
   tekst: string;
   fotoUrl?: string | null;
+  fotoMaat?: "klein" | "normaal" | "groot" | "lang";
   goedgekeurd?: boolean;
   aangemaakt: number;
 };
@@ -28,6 +29,7 @@ export type GedenkplekData = {
   fotoUrl?: string | null;
   kaarsjesCount: number;
   kaarsjesNamen?: string[];
+  betaaldTot?: number | null; // M2 jaarmodel: vervaldatum (ms). Leeg = nog niet betaald.
   berichten: GedenkBericht[];
 };
 
@@ -52,20 +54,39 @@ function tijdGeleden(ms: number) {
   return `${jaren} ${jaren === 1 ? "jaar" : "jaar"} geleden`;
 }
 
-/** Vaste pseudo-random plek/ritme per sterretje (stabiel tussen renders). */
+/** Radical inverse (Halton): verdeelt punten gelijkmatig over 0–1. */
+function halton(i: number, basis: number) {
+  let f = 1;
+  let r = 0;
+  while (i > 0) {
+    f /= basis;
+    r += f * (i % basis);
+    i = Math.floor(i / basis);
+  }
+  return r;
+}
+
+/** Vaste plek/ritme per sterretje (stabiel tussen renders). De Halton-reeks
+ *  (basis 2 en 3) zorgt dat elke volgende ster de gaten opvult, dus de lucht
+ *  blijft netjes verdeeld, hoeveel sterren er ook zijn. Een kleine jitter houdt
+ *  het natuurlijk (niet te wiskundig). */
 function sterPositie(i: number) {
+  const hx = halton(i + 1, 2);
+  const hy = halton(i + 1, 3);
   const a = Math.sin((i + 1) * 12.9898) * 43758.5453;
   const b = Math.sin((i + 1) * 78.233) * 12543.123;
   const fx = a - Math.floor(a);
   const fy = b - Math.floor(b);
-  let left = 5 + fx * 90; // 5–95%
-  let top = 5 + fy * 66; // 5–71% van de lucht
+  let left = 4 + hx * 92 + (fx - 0.5) * 5; // ~4–96%
+  let top = 4 + hy * 60 + (fy - 0.5) * 5; // ~4–64% van de lucht
+  left = Math.min(96, Math.max(3, left));
+  top = Math.min(66, Math.max(3, top));
   // Foto-zone (+ marge) uitsluiten: geen sterren achter de foto, want daar
   // zijn ze onzichtbaar. Valt een ster erin, dan naar de lucht erboven.
   const dx = (left - 50) / 24;
   const dy = (top - 75) / 27;
   if (dx * dx + dy * dy < 1) {
-    top = 5 + fy * 38; // ruim boven de foto (5–43%)
+    top = 4 + hy * 38; // ruim boven de foto (4–42%)
   }
   return {
     left,
@@ -80,7 +101,7 @@ function sterPositie(i: number) {
 
 /** De lucht met twinkelende sterretjes: één per losgelaten hartje. */
 function Sterrenhemel({ aantal }: { aantal: number }) {
-  const n = Math.min(Math.max(aantal, 0), 80);
+  const n = Math.min(Math.max(aantal, 0), 50);
   // Sterren die er bij het laden al waren, verschijnen zacht. Elk NIEUW
   // losgelaten hartje laat zijn sterretje vanuit de foto omhoog lopen en
   // zich op de lucht verdelen.
@@ -198,7 +219,25 @@ function Sterrenhemel({ aantal }: { aantal: number }) {
   );
 }
 
-function BerichtInhoud({ b }: { b: GedenkBericht }) {
+function BerichtInhoud({
+  b,
+  onFotoClick,
+}: {
+  b: GedenkBericht;
+  onFotoClick?: (url: string) => void;
+}) {
+  // Zonder expliciete maat: natuurlijke weergave (zoals bij gewone plekken).
+  // Met maat (demo/voorbeeld): klein, normaal of groot.
+  const maat = b.fotoMaat;
+  // "lang" = staande foto in volle lengte, responsive (geen bijsnijden).
+  const fotoClass =
+    maat === "klein"
+      ? "h-40 w-40 object-cover"
+      : maat === "groot"
+      ? "h-80 w-full object-cover"
+      : maat === "normaal"
+      ? "h-60 w-full object-cover"
+      : "h-auto w-full object-contain";
   return (
     <>
       <div className="flex items-baseline justify-between gap-3">
@@ -211,7 +250,20 @@ function BerichtInhoud({ b }: { b: GedenkBericht }) {
         {b.tekst}
       </p>
       {b.fotoUrl && (
-        <img src={b.fotoUrl} alt="" className="mt-3 w-full rounded-xl object-cover" />
+        <button
+          type="button"
+          onClick={() => onFotoClick?.(b.fotoUrl!)}
+          aria-label="Foto bekijken"
+          className={`mt-3 overflow-hidden rounded-xl ${
+            maat === "klein" ? "inline-block" : "block w-full"
+          }`}
+        >
+          <img
+            src={b.fotoUrl}
+            alt=""
+            className={`${fotoClass} rounded-xl transition active:scale-[0.99]`}
+          />
+        </button>
       )}
     </>
   );
@@ -245,7 +297,9 @@ export function GedenkplekView({
   const [bezig, setBezig] = useState(false);
   const [verstuurd, setVerstuurd] = useState(false);
   const [fotoBezig, setFotoBezig] = useState(false);
-  const [fotoGroot, setFotoGroot] = useState(false);
+  const [groot, setGroot] = useState<{ url: string | null; portret: boolean } | null>(
+    null
+  );
   const hoofdfotoInput = useRef<HTMLInputElement>(null);
 
   // Aantal losgelaten hartjes = aantal sterretjes aan de hemel. Het sterretje
@@ -370,7 +424,7 @@ export function GedenkplekView({
         <div className="relative z-10 -mt-[152px] px-6 text-center">
           <button
             type="button"
-            onClick={() => setFotoGroot(true)}
+            onClick={() => setGroot({ url: data.fotoUrl ?? null, portret: true })}
             aria-label="Foto bekijken"
             className="mx-auto block h-36 w-36 overflow-hidden rounded-full border-[5px] border-white bg-stone-100 shadow-xl transition active:scale-[0.98]"
           >
@@ -623,7 +677,7 @@ export function GedenkplekView({
                     key={b.id}
                     className="rounded-2xl border border-amber-200 bg-amber-50/70 px-5 py-4 shadow-sm"
                   >
-                    <BerichtInhoud b={b} />
+                    <BerichtInhoud b={b} onFotoClick={(url) => setGroot({ url, portret: false })} />
                     <div className="mt-3 flex gap-2">
                       <button
                         type="button"
@@ -654,7 +708,7 @@ export function GedenkplekView({
                   key={b.id ?? i}
                   className="rounded-2xl bg-white/80 px-5 py-4 shadow-sm ring-1 ring-stone-100"
                 >
-                  <BerichtInhoud b={b} />
+                  <BerichtInhoud b={b} onFotoClick={(url) => setGroot({ url, portret: false })} />
                   {beheer && b.id && (
                     <button
                       type="button"
@@ -802,6 +856,46 @@ export function GedenkplekView({
           </a>
         </div>
 
+        {/* Beheer: deze plek een jaar online houden (Troostplek-jaarmodel). */}
+        {beheer && data.slug && (
+          <div className="mt-10 px-6">
+            {data.betaaldTot && data.betaaldTot > Date.now() ? (
+              <div className="mx-auto max-w-[360px] rounded-2xl border border-stone-200 bg-white/70 p-4 text-center">
+                <p className="text-[13px] text-stone-500">
+                  Deze plek staat online tot{" "}
+                  <span className="font-medium text-stone-700">
+                    {new Date(data.betaaldTot).toLocaleDateString("nl-NL", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </span>
+                  .
+                </p>
+                <a
+                  href={`/betalen/troostplek?plek=${data.slug}`}
+                  className="mt-2 inline-block text-[13px] font-medium text-[#6aa9d6] hover:underline"
+                >
+                  Verleng met een jaar
+                </a>
+              </div>
+            ) : (
+              <div className="mx-auto max-w-[360px] rounded-2xl border border-stone-200 bg-white/70 p-5 text-center">
+                <p className="text-[14px] leading-relaxed text-stone-600">
+                  Deze plek is nu gratis zichtbaar. Wil je 'm bewaren? Houd de
+                  Troostplek een jaar online voor 12 euro.
+                </p>
+                <a
+                  href={`/betalen/troostplek?plek=${data.slug}`}
+                  className="mt-3 inline-block rounded-xl bg-[#6aa9d6] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#5a97c4]"
+                >
+                  Houd deze plek online
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Beheer: plek verwijderen (kleine prullenbak gecentreerd onderaan) */}
         {beheer && onVerwijderPlek && (
           <div className="mt-8 flex justify-center px-6">
@@ -894,16 +988,16 @@ export function GedenkplekView({
         )}
 
         {/* Vergrote foto (lightbox). De maker ziet hier het pennetje om te wijzigen. */}
-        {fotoGroot && (
+        {groot && (
           <div
-            onClick={() => setFotoGroot(false)}
+            onClick={() => setGroot(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6 backdrop-blur-sm"
           >
             <div className="relative" onClick={(e) => e.stopPropagation()}>
-              {data.fotoUrl ? (
+              {groot.url ? (
                 <img
-                  src={data.fotoUrl}
-                  alt={data.naam}
+                  src={groot.url}
+                  alt={groot.portret ? data.naam : ""}
                   className="max-h-[82vh] max-w-[88vw] rounded-2xl object-contain shadow-2xl"
                 />
               ) : (
@@ -917,7 +1011,7 @@ export function GedenkplekView({
 
               <button
                 type="button"
-                onClick={() => setFotoGroot(false)}
+                onClick={() => setGroot(null)}
                 aria-label="Sluiten"
                 className="absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-stone-600 shadow-lg transition hover:text-stone-900"
               >
@@ -935,7 +1029,7 @@ export function GedenkplekView({
                 </svg>
               </button>
 
-              {beheer && onHoofdfotoWijzig && (
+              {groot.portret && beheer && onHoofdfotoWijzig && (
                 <button
                   type="button"
                   onClick={() => hoofdfotoInput.current?.click()}

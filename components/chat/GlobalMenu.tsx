@@ -98,6 +98,7 @@ export function GlobalMenu({ lastConversationDate = null, embedded = false }: Gl
       label: "Troostplek",
       icon: Heart,
       href: "/gedenkplek",
+      highlight: true,
       onBeforeNavigate: () => setOpen(false),
     },
     {

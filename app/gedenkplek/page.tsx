@@ -137,6 +137,11 @@ export default function MaakGedenkplekPage() {
               jullie herinneringen en lieve woorden.
             </li>
           </ol>
+          <p className="mt-4 border-t border-stone-100 pt-4 text-[13px] leading-relaxed text-stone-500">
+            Aanmaken en delen is gratis. Wil je de plek daarna online houden, dan is
+            dat <span className="font-medium text-stone-600">12 euro voor een jaar</span>.
+            Daarna kun je verlengen, of je plek downloaden en verwijderen.
+          </p>
         </div>
 
         <div className="mt-8 space-y-5">

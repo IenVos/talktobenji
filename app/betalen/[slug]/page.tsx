@@ -377,6 +377,14 @@ export default function BetalenPage() {
       : null
   );
 
+  // Troostplek: via ?plek=<plek-slug> weet de betaalpagina welke gedenkplek een
+  // jaar online moet blijven. Wordt meegestuurd naar de PaymentIntent-metadata.
+  const [gedenkplekSlug] = useState(() =>
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("plek")?.trim() || ""
+      : ""
+  );
+
   const liveProduct = useQuery(api.checkoutProducts.getBySlug, !isPreview && slug ? { slug } : "skip");
   const previewProduct = useQuery(
     api.checkoutProducts.getBySlugPreview,
@@ -506,6 +514,7 @@ export default function BetalenPage() {
       countryCode: effectiveCountry,
       source,
       sessionId,
+      ...(gedenkplekSlug && { gedenkplekSlug }),
       ...(typeParam && { verliesType: typeParam }),
       ...(vatNumberCommitted && { vatNumber: vatNumberCommitted }),
       ...(addOnSelected && product?.addOnPriceInCents && {
@@ -537,7 +546,7 @@ export default function BetalenPage() {
     }
     setSecretError(lastError);
     setLoadingSecret(false);
-  }, [product, slug, effectiveCountry, vatNumberCommitted, addOnSelected]);
+  }, [product, slug, effectiveCountry, vatNumberCommitted, addOnSelected, gedenkplekSlug]);
 
   useEffect(() => {
     createPaymentIntent();
@@ -907,7 +916,7 @@ export default function BetalenPage() {
 
           {/* Prijs */}
           <div className="border-t border-stone-200 mt-4 pt-4 flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-stone-700">Eenmalig</span>
+            <span className="text-sm font-semibold text-stone-700">{(product as any).prijsLabel?.trim() || "Eenmalig"}</span>
             <span className="text-2xl font-bold text-primary-700">{priceFormatted}</span>
           </div>
         </div>
