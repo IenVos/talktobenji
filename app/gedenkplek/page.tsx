@@ -144,6 +144,15 @@ export default function MaakGedenkplekPage() {
           </p>
         </div>
 
+        <div className="mt-5 text-center">
+          <a
+            href="/gedenkplek/voorbeeld"
+            className="text-[14px] font-medium text-[#6aa9d6] hover:underline"
+          >
+            Benieuwd hoe het eruitziet? Bekijk een voorbeeld
+          </a>
+        </div>
+
         <div className="mt-8 space-y-5">
           {/* Foto */}
           <div className="flex flex-col items-center">
