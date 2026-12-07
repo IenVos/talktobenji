@@ -38,6 +38,18 @@ function willekeurigeToken(): string {
   return s;
 }
 
+/**
+ * Korte, onraadbare code die vóór de naam in de slug komt (bijv. "k7m2p9-storm"),
+ * zodat een "alleen met de link"-plek niet te raden/vinden is. Zonder verwarrende
+ * tekens (l, o, 0, 1). 32^6 ≈ 1 miljard mogelijkheden.
+ */
+function kortToken(lengte = 6): string {
+  const alf = "abcdefghijkmnpqrstuvwxyz23456789";
+  let s = "";
+  for (let i = 0; i < lengte; i++) s += alf[Math.floor(Math.random() * alf.length)];
+  return s;
+}
+
 /** Zelfde webhook-secret als de rest van de betaalflow (checkoutHerstel/facturen). */
 function secretOk(secret: string): boolean {
   return secret === (process.env.STRIPE_INTERNAL_SECRET ?? process.env.KENNISSHOP_WEBHOOK_SECRET);
@@ -134,11 +146,14 @@ export const maakPlek = mutation({
     if (!naam) throw new Error("Naam is verplicht");
     if (!args.herinnering.trim()) throw new Error("Herinnering is verplicht");
 
-    let slug = slugify(args.gewensteSlug || naam) || "gedenkplek";
-    if (!(await isVrij(ctx, slug))) {
-      let i = 2;
-      while (i < 1000 && !(await isVrij(ctx, `${slug}-${i}`))) i++;
-      slug = `${slug}-${i}`;
+    // Onraadbare URL: korte willekeurige code vóór de leesbare naam (code-naam),
+    // zodat "alleen met de link"-plekken niet te raden/vinden zijn. De code wordt
+    // altijd server-side gezet; de naam staat als laatste (mooier).
+    const leesbaar = slugify(args.gewensteSlug || naam) || "plek";
+    let slug = `${kortToken()}-${leesbaar}`;
+    // Botsing is vrijwel onmogelijk, maar voor de zekerheid een nieuwe code.
+    for (let p = 0; p < 6 && !(await isVrij(ctx, slug)); p++) {
+      slug = `${kortToken()}-${leesbaar}`;
     }
 
     const beheertoken = willekeurigeToken();

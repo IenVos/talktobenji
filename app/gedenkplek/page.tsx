@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { fotoVerkleinen } from "@/components/gedenkplek/lib/fotoVerkleinen";
 import { GedenkplekView } from "@/components/gedenkplek/GedenkplekView";
@@ -42,11 +42,6 @@ export default function MaakGedenkplekPage() {
   useEffect(() => {
     if (!slugBewerkt) setSlug(naam);
   }, [naam, slugBewerkt]);
-
-  const slugCheck = useQuery(
-    api.gedenkplekken.slugCheck,
-    slug.trim() ? { gewenst: slug } : "skip"
-  );
 
   function kiesFoto(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -120,8 +115,6 @@ export default function MaakGedenkplekPage() {
       />
     );
   }
-
-  const slugWeergave = (slugCheck?.slug || "").trim();
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-[#faf7f2] to-[#eef1f5] px-5 py-10">
@@ -224,10 +217,11 @@ export default function MaakGedenkplekPage() {
             />
           </Veld>
 
-          {/* Link met live check */}
+          {/* Link: onraadbare code vooraan, naam als laatste */}
           <Veld label="De link naar deze plek">
             <div className="flex items-center rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm">
               <span className="text-stone-400">{BASIS_URL}</span>
+              <span className="text-stone-400">code-</span>
               <input
                 value={slug}
                 onChange={(e) => {
@@ -239,37 +233,11 @@ export default function MaakGedenkplekPage() {
                 className="ml-0.5 flex-1 bg-transparent text-stone-800 outline-none"
               />
             </div>
-            {slug.trim() && slugCheck && (
-              <div className="mt-1.5 text-[13px]">
-                {slugCheck.beschikbaar ? (
-                  <span className="text-green-600">
-                    ✓ {BASIS_URL}
-                    {slugWeergave} is vrij
-                  </span>
-                ) : (
-                  <div className="text-stone-500">
-                    <span className="text-rose-500">Deze link is al in gebruik.</span>
-                    {slugCheck.suggesties.length > 0 && (
-                      <div className="mt-1 flex flex-wrap gap-1.5">
-                        {slugCheck.suggesties.map((s) => (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => {
-                              setSlugBewerkt(true);
-                              setSlug(s);
-                            }}
-                            className="rounded-full bg-white px-2.5 py-1 text-[12px] text-[#6aa9d6] ring-1 ring-stone-200 hover:bg-stone-50"
-                          >
-                            {s}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+            <span className="mt-1.5 block text-[12px] text-stone-400">
+              We zetten er een unieke code vóór (bijv.{" "}
+              <span className="text-stone-500">k7m2p9-loeka</span>), zodat alleen
+              mensen met wie jij de link deelt de plek kunnen vinden.
+            </span>
           </Veld>
 
           {/* Datums (op klein scherm onder elkaar zodat een hele datum niet afbreekt) */}
