@@ -1,26 +1,57 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type ZwevHart = { id: number; x: number; drift: number; dur: number; scale: number };
 
 /**
- * Tik (zo vaak je wilt) op het hart: er dwarrelt telkens een klein hartje
- * omhoog en de teller loopt op. De dwarrel is kort, zodat het niet tot bij
- * de foto komt.
- * In de voorbeeldpagina puur lokaal; op de echte plek geef je `onLosgelaten` mee.
+ * Tik op het hart: er dwarrelt een klein hartje omhoog en de teller loopt op.
+ * Per apparaat begrensd (standaard max 2 keer per plek, onthouden in localStorage),
+ * zodat niemand de teller kan opblazen. Op een echte plek geef je `slug` mee voor
+ * die begrenzing; zonder slug (bijv. de voorbeeldpagina) mag je vrij blijven tikken.
  */
 export function HartLoslaten({
   count,
   onLosgelaten,
+  slug,
+  max = 2,
 }: {
   count: number;
   onLosgelaten?: () => Promise<void> | void;
+  slug?: string;
+  max?: number;
 }) {
   const [harten, setHarten] = useState<ZwevHart[]>([]);
   const idRef = useRef(0);
 
+  // Hoe vaak gaf dit apparaat al een hartje aan deze plek? Pas na mount lezen
+  // (localStorage bestaat niet tijdens server-rendering).
+  const begrensd = !!slug;
+  const sleutel = "gp-hart-" + slug;
+  const [gegeven, setGegeven] = useState(0);
+  useEffect(() => {
+    if (!begrensd) return;
+    try {
+      const n = parseInt(localStorage.getItem(sleutel) || "0", 10);
+      if (!Number.isNaN(n)) setGegeven(n);
+    } catch {
+      /* localStorage geblokkeerd: dan maar onbegrensd op dit apparaat */
+    }
+  }, [sleutel, begrensd]);
+
+  const opIsOp = begrensd && gegeven >= max;
+
   function laatLos() {
+    if (opIsOp) return;
+    if (begrensd) {
+      const n = gegeven + 1;
+      setGegeven(n);
+      try {
+        localStorage.setItem(sleutel, String(n));
+      } catch {
+        /* niets */
+      }
+    }
     const id = idRef.current++;
     const nieuw: ZwevHart = {
       id,
@@ -62,6 +93,7 @@ export function HartLoslaten({
       <button
         type="button"
         onClick={laatLos}
+        disabled={opIsOp}
         aria-label="Laat een hartje los"
         className="hl-knop"
       >
@@ -72,9 +104,15 @@ export function HartLoslaten({
         <span className="font-semibold text-stone-800">{count}</span>{" "}
         {count === 1 ? "hartje losgelaten" : "hartjes losgelaten"}
       </p>
-      <p className="mt-1 text-center text-[13px] text-stone-400">
-        Tik op het hart om er een los te laten
-      </p>
+      {opIsOp ? (
+        <p className="mt-1 text-center text-[13px] text-stone-400">
+          Je hebt je hartje losgelaten 🤍
+        </p>
+      ) : (
+        <p className="mt-1 text-center text-[13px] text-stone-400">
+          Tik op het hart om er een los te laten
+        </p>
+      )}
 
       <style jsx>{`
         .hl-wrap {
@@ -111,6 +149,15 @@ export function HartLoslaten({
         }
         .hl-knop:active {
           transform: scale(0.9);
+        }
+        .hl-knop:disabled {
+          opacity: 0.45;
+          cursor: default;
+          animation: none;
+          box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9);
+        }
+        .hl-knop:disabled:hover {
+          box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9);
         }
         .hl-float {
           position: absolute;

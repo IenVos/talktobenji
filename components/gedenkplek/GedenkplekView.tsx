@@ -572,6 +572,7 @@ export function GedenkplekView({
         <div className="mt-12 px-6">
           <HartLoslaten
             count={hartCount}
+            slug={data.slug}
             onLosgelaten={() => {
               const p = onHartje?.();
               // Sterretje pas tonen als het hartje achter de foto is verdwenen.
