@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { fotoVerkleinen } from "@/components/gedenkplek/lib/fotoVerkleinen";
+import { GedenkplekView } from "@/components/gedenkplek/GedenkplekView";
+import { demoStorm } from "@/components/gedenkplek/demoStorm";
 
 const serif = {
   fontFamily:
@@ -33,6 +35,8 @@ export default function MaakGedenkplekPage() {
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
   const [resultaat, setResultaat] = useState<{ slug: string; beheertoken: string } | null>(null);
+  // Standaard zie je eerst het voorbeeld (Storm); "maken" toont het formulier.
+  const [fase, setFase] = useState<"intro" | "maken">("intro");
 
   // Slug volgt de naam, tenzij de maker 'm zelf heeft aangepast.
   useEffect(() => {
@@ -106,6 +110,17 @@ export default function MaakGedenkplekPage() {
     return <KlaarScherm slug={resultaat.slug} beheertoken={resultaat.beheertoken} />;
   }
 
+  if (fase === "intro") {
+    return (
+      <Intro
+        onStart={() => {
+          setFase("maken");
+          if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
   const slugWeergave = (slugCheck?.slug || "").trim();
 
   return (
@@ -145,12 +160,16 @@ export default function MaakGedenkplekPage() {
         </div>
 
         <div className="mt-5 text-center">
-          <a
-            href="/gedenkplek/voorbeeld"
+          <button
+            type="button"
+            onClick={() => {
+              setFase("intro");
+              if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+            }}
             className="text-[14px] font-medium text-[#6aa9d6] hover:underline"
           >
-            Benieuwd hoe het eruitziet? Bekijk een voorbeeld
-          </a>
+            ← Bekijk eerst het voorbeeld van Storm
+          </button>
         </div>
 
         <div className="mt-8 space-y-5">
@@ -335,6 +354,57 @@ export default function MaakGedenkplekPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+// Intro: eerst het volledige voorbeeld (Storm) tonen, met een altijd bereikbare
+// knop naar het maak-formulier. Zo zien mensen eerst hoe het eruitziet en worden
+// ze niet weggestuurd van het idee.
+function Intro({ onStart }: { onStart: () => void }) {
+  return (
+    <>
+      <div className="bg-gradient-to-b from-[#faf7f2] to-[#f3f1ec] px-5 pt-10 pb-6">
+        <div className="mx-auto max-w-[560px] text-center">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#6aa9d6]">
+            Voorbeeld
+          </p>
+          <h1 style={serif} className="mt-1 text-[30px] text-stone-800">
+            Zo ziet een Troostplek eruit
+          </h1>
+          <p className="mx-auto mt-2 max-w-[420px] text-[15px] leading-relaxed text-stone-500 [text-wrap:balance]">
+            Dit is de plek van Storm. Scroll er rustig doorheen, en maak dan je
+            eigen Troostplek voor wie jij mist.
+          </p>
+          <button
+            type="button"
+            onClick={onStart}
+            className="mt-5 inline-block rounded-xl bg-[#6aa9d6] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a97c4]"
+          >
+            Maak je eigen Troostplek
+          </button>
+          <p className="mt-3 text-[13px] text-stone-500">
+            Aanmaken en delen is gratis. Online houden is{" "}
+            <span className="font-medium text-stone-600">12 euro voor een jaar</span>.
+          </p>
+        </div>
+      </div>
+
+      <GedenkplekView data={demoStorm} />
+
+      {/* Meescrollende knop: altijd bereikbaar terwijl je Storm bekijkt. */}
+      <div className="sticky bottom-0 z-20 border-t border-stone-200 bg-white/90 px-5 py-3 backdrop-blur">
+        <div className="mx-auto flex max-w-[560px] items-center justify-between gap-3">
+          <span className="text-[13px] text-stone-500">Zelf er een maken?</span>
+          <button
+            type="button"
+            onClick={onStart}
+            className="rounded-xl bg-[#6aa9d6] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a97c4]"
+          >
+            Maak je eigen Troostplek
+          </button>
+        </div>
+      </div>
+    </>
   );
 }
 
