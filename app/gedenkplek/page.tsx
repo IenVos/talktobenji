@@ -351,9 +351,10 @@ function Intro({ onStart }: { onStart: () => void }) {
           >
             Maak je eigen Troostplek
           </button>
-          <p className="mt-3 text-[13px] text-stone-500">
-            Aanmaken en bekijken is gratis. Delen is{" "}
-            <span className="font-medium text-stone-600">12 euro voor een jaar</span>.
+          <p className="mt-3 text-[13px] leading-relaxed text-stone-400">
+            Aanmaken en bekijken is gratis.
+            <br />
+            Delen is 12 euro voor een jaar.
           </p>
         </div>
       </div>
@@ -447,9 +448,9 @@ function KlaarScherm({ slug, beheertoken }: { slug: string; beheertoken: string 
           De plek staat klaar
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-stone-500">
-          Deel de eerste link met familie en vrienden. Op dit apparaat kun je de plek
-          gewoon via die link beheren: nieuwe herinneringen keur je op de pagina zelf
-          goed, alleen jij ziet die.
+          Alleen jij kunt 'm nu zien. Vul 'm rustig aan met foto's en herinneringen en
+          bekijk hoe hij wordt. Wil je 'm delen met familie en vrienden, dan zet je 'm
+          online voor 12 euro per jaar, op de plek zelf.
         </p>
 
         <a
@@ -461,7 +462,7 @@ function KlaarScherm({ slug, beheertoken }: { slug: string; beheertoken: string 
 
         <div className="mt-8 space-y-4 text-left">
           <LinkBlok
-            titel="Link om te delen"
+            titel="De link naar je plek (werkt zodra je 'm online zet)"
             waarde={plekUrl}
             gekopieerd={gekopieerd === "plek"}
             onKopieer={() => kopieer("plek", plekUrl)}
