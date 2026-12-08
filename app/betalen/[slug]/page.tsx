@@ -22,6 +22,7 @@ import { leesBronLp } from "@/components/analytics/bronLp";
 import { EvenHouvastPopup } from "@/components/EvenHouvastPopup";
 import { useFunnelTracker } from "@/components/analytics/useFunnelTracker";
 import { RustigeCheckout } from "./RustigeCheckout";
+import { PlekMiniPreview } from "@/components/gedenkplek/PlekMiniPreview";
 
 const stripePublishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
@@ -383,6 +384,19 @@ export default function BetalenPage() {
     typeof window !== "undefined"
       ? new URLSearchParams(window.location.search).get("plek")?.trim() || ""
       : ""
+  );
+  // Persoonlijke preview: als de maker vanaf de eigen plek komt (beheer-sleutel op
+  // dit apparaat), toont de checkout DIE plek i.p.v. het Storm-voorbeeld.
+  const [gedenkplekSleutel] = useState(() =>
+    typeof window !== "undefined" && gedenkplekSlug
+      ? localStorage.getItem("gp-beheer-" + gedenkplekSlug) || ""
+      : ""
+  );
+  const eigenPlek = useQuery(
+    api.gedenkplekken.getBeheer,
+    gedenkplekSlug && gedenkplekSleutel
+      ? { slug: gedenkplekSlug, sleutel: gedenkplekSleutel }
+      : "skip"
   );
 
   const liveProduct = useQuery(api.checkoutProducts.getBySlug, !isPreview && slug ? { slug } : "skip");
@@ -847,6 +861,14 @@ export default function BetalenPage() {
                   className="w-full rounded-2xl shadow-lg block"
                 />
               </div>
+            ) : eigenPlek ? (
+              <PlekMiniPreview
+                naam={eigenPlek.naam}
+                fotoUrl={eigenPlek.fotoUrl}
+                vanaf={eigenPlek.vanaf}
+                tot={eigenPlek.tot}
+                herinnering={eigenPlek.herinnering}
+              />
             ) : undefined
           }
         />
