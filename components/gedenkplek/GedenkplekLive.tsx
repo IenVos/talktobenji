@@ -106,6 +106,7 @@ export function GedenkplekLive({
     kaarsjesCount: bron.hartjes,
     betaaldTot: bron.betaaldTot ?? null,
     online: bron.online,
+    makerEmail: (bron as any).makerEmail ?? undefined,
     berichten: bron.berichten.map((b) => ({
       id: b.id,
       naam: b.naam,

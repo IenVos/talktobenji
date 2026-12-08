@@ -38,6 +38,7 @@ export type GedenkplekData = {
   kaarsjesNamen?: string[];
   betaaldTot?: number | null; // M2 jaarmodel: vervaldatum (ms). Leeg = nog niet betaald.
   online?: boolean; // deel-slot: is de plek publiek zichtbaar/deelbaar? (undefined = demo/oud = ja)
+  makerEmail?: string; // alleen in beheer-stand: om het betaalpaneel voor te vullen
   berichten: GedenkBericht[];
 };
 
@@ -1103,6 +1104,7 @@ export function GedenkplekView({
         <BetaalPaneel
           plekSlug={data.slug}
           plekNaam={data.naam}
+          prefillEmail={data.makerEmail}
           onClose={() => setBetaalOpen(false)}
         />
       )}

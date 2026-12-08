@@ -245,7 +245,9 @@ export const getBeheer = query({
         .withIndex("by_gedenkplek", (q) => q.eq("gedenkplekId", plek._id))
         .collect()
     ).sort((a, b) => b.aangemaakt - a.aangemaakt);
-    return await vormPlek(ctx, plek, alle, true);
+    // In beheer-stand (sleutel vereist) mag de maker z'n eigen e-mail terugzien,
+    // o.a. om 'm voor te vullen op het betaalpaneel. Blijft uit de publieke query.
+    return { ...(await vormPlek(ctx, plek, alle, true)), makerEmail: plek.makerEmail ?? null };
   },
 });
 

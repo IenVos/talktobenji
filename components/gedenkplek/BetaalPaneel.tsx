@@ -20,10 +20,12 @@ const PRODUCT_SLUG = "troostplek";
 export function BetaalPaneel({
   plekSlug,
   plekNaam,
+  prefillEmail,
   onClose,
 }: {
   plekSlug: string;
   plekNaam: string;
+  prefillEmail?: string;
   onClose: () => void;
 }) {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -74,15 +76,22 @@ export function BetaalPaneel({
     setTimeout(onClose, 250);
   };
 
+  // Zelfde Stripe-stijl als de betaalpagina: witte betaalkaartjes, blauwe omranding
+  // bij selectie (geen blauwe vulling), en de sitefont in het veld.
   const elementsOptions: StripeElementsOptions | undefined = clientSecret
     ? {
         clientSecret,
         appearance: {
-          theme: "flat",
+          theme: "stripe",
           variables: {
-            colorPrimary: "#6aa9d6",
-            fontFamily: "system-ui, -apple-system, sans-serif",
-            borderRadius: "12px",
+            colorPrimary: "#6d84a8",
+            colorBackground: "#ffffff",
+            colorText: "#44403c",
+            colorDanger: "#dc2626",
+            fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+            fontSizeBase: "16px",
+            borderRadius: "10px",
+            spacingUnit: "6px",
           },
         },
       }
@@ -126,10 +135,7 @@ export function BetaalPaneel({
         </button>
 
         <div className="text-center">
-          <h2
-            style={{ fontFamily: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif' }}
-            className="text-[22px] text-stone-800"
-          >
+          <h2 className="text-[20px] font-semibold text-stone-800">
             Zet de Troostplek voor {plekNaam} online
           </h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-stone-500">
@@ -152,6 +158,7 @@ export function BetaalPaneel({
               <BetaalFormulier
                 clientSecret={clientSecret}
                 plekSlug={plekSlug}
+                prefillEmail={prefillEmail}
               />
             </Elements>
           )}
@@ -164,13 +171,15 @@ export function BetaalPaneel({
 function BetaalFormulier({
   clientSecret,
   plekSlug,
+  prefillEmail,
 }: {
   clientSecret: string;
   plekSlug: string;
+  prefillEmail?: string;
 }) {
   const stripe = useStripe();
   const elements = useElements();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(prefillEmail ?? "");
   const [bezig, setBezig] = useState(false);
   const [klaar, setKlaar] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
@@ -278,9 +287,15 @@ function BetaalFormulier({
       >
         {bezig ? "Even…" : "Betaal 12 euro en zet online"}
       </button>
-      <p className="text-center text-[11px] text-stone-400">
-        Veilig betalen via Stripe. Geen abonnement; je betaalt per jaar.
-      </p>
+      <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 pt-1 text-stone-400">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <span className="text-[11px] font-medium">Je betaling is volledig beveiligd door</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/stripe-wordmark.svg" alt="Stripe" className="h-[16px] w-auto" />
+      </div>
     </form>
   );
 }
