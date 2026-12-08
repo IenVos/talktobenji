@@ -351,10 +351,8 @@ function Intro({ onStart }: { onStart: () => void }) {
           >
             Maak je eigen Troostplek
           </button>
-          <p className="mt-3 text-[13px] leading-relaxed text-stone-400">
-            Aanmaken en bekijken is gratis.
-            <br />
-            Delen is 12 euro voor een jaar.
+          <p className="mx-auto mt-3 max-w-[290px] text-[13px] leading-relaxed text-stone-400 [text-wrap:balance]">
+            Aanmaken is gratis. Wil je je Troostplek delen? Dat kost €12 per jaar.
           </p>
         </div>
       </div>
