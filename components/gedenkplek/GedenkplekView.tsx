@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { HartLoslaten } from "./HartLoslaten";
+
+// Stripe pas laden als het betaalpaneel echt opengaat (niet op demo-/voorbeeldplekken).
+const BetaalPaneel = dynamic(
+  () => import("./BetaalPaneel").then((m) => m.BetaalPaneel),
+  { ssr: false }
+);
 
 /** Warme, humanistische serif voor naam/datums/herinnering. Keepsake-gevoel. */
 const serif = {
@@ -319,6 +326,9 @@ export function GedenkplekView({
   // Plek verwijderen: kleine prullenbak + eigen bevestig-popup.
   const [bevestigVerwijder, setBevestigVerwijder] = useState(false);
   const [verwijderBezig, setVerwijderBezig] = useState(false);
+
+  // Betaalpaneel (slide-up) voor "zet online / verleng".
+  const [betaalOpen, setBetaalOpen] = useState(false);
 
   // Delen: schone publieke URL + knoppen. Client-side bepaald (geen SSR-mismatch).
   const [deelUrl, setDeelUrl] = useState("");
@@ -882,12 +892,13 @@ export function GedenkplekView({
                   </span>
                   .
                 </p>
-                <a
-                  href={`/betalen/troostplek?plek=${data.slug}`}
+                <button
+                  type="button"
+                  onClick={() => setBetaalOpen(true)}
                   className="mt-2 inline-block text-[13px] font-medium text-[#6aa9d6] hover:underline"
                 >
                   Verleng met een jaar
-                </a>
+                </button>
               </div>
             ) : data.online === false ? (
               <div className="mx-auto max-w-[360px] rounded-2xl border border-[#cfe0ef] bg-[#eef5fb] p-5 text-center">
@@ -898,12 +909,13 @@ export function GedenkplekView({
                   Zet 'm online om te delen met familie en vrienden. Dat kost 12
                   euro voor een jaar. Aanmaken en invullen blijft gratis.
                 </p>
-                <a
-                  href={`/betalen/troostplek?plek=${data.slug}`}
+                <button
+                  type="button"
+                  onClick={() => setBetaalOpen(true)}
                   className="mt-3.5 inline-block rounded-xl bg-[#6aa9d6] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#5a97c4]"
                 >
                   Zet online en deel
-                </a>
+                </button>
               </div>
             ) : (
               <div className="mx-auto max-w-[360px] rounded-2xl border border-stone-200 bg-white/70 p-5 text-center">
@@ -911,12 +923,13 @@ export function GedenkplekView({
                   Wil je deze plek online houden? Houd de Troostplek een jaar
                   online voor 12 euro.
                 </p>
-                <a
-                  href={`/betalen/troostplek?plek=${data.slug}`}
+                <button
+                  type="button"
+                  onClick={() => setBetaalOpen(true)}
                   className="mt-3 inline-block rounded-xl bg-[#6aa9d6] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#5a97c4]"
                 >
                   Houd deze plek online
-                </a>
+                </button>
               </div>
             )}
           </div>
@@ -1085,6 +1098,14 @@ export function GedenkplekView({
           </div>
         )}
       </div>
+
+      {betaalOpen && data.slug && (
+        <BetaalPaneel
+          plekSlug={data.slug}
+          plekNaam={data.naam}
+          onClose={() => setBetaalOpen(false)}
+        />
+      )}
 
       <style jsx>{`
         .gp-page {

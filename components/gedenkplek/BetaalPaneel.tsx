@@ -1,0 +1,286 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { loadStripe, type StripeElementsOptions } from "@stripe/stripe-js";
+import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
+
+/**
+ * Slide-up betaalpaneel op de Troostplek zelf. In plaats van doorklikken naar een
+ * aparte betaalpagina schuift dit paneel open óver de plek, met het Stripe-kaartveld
+ * erin. Na betaling zet de webhook de plek op online (verlengBetaling) en dat
+ * verschijnt vanzelf (Convex is reactief). Hergebruikt dezelfde betaal-plumbing als
+ * /betalen/[slug]: create-payment-intent (slug "troostplek" + gedenkplekSlug) + confirmPayment.
+ */
+
+const stripePublishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
+
+const PRODUCT_SLUG = "troostplek";
+
+export function BetaalPaneel({
+  plekSlug,
+  plekNaam,
+  onClose,
+}: {
+  plekSlug: string;
+  plekNaam: string;
+  onClose: () => void;
+}) {
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [fout, setFout] = useState<string | null>(null);
+  const [zichtbaar, setZichtbaar] = useState(false);
+
+  // Inschuif-animatie: eerst mounten, dan de transform aanzetten.
+  useEffect(() => {
+    const t = requestAnimationFrame(() => setZichtbaar(true));
+    return () => cancelAnimationFrame(t);
+  }, []);
+
+  // Betaalsessie (clientSecret) ophalen zodra het paneel opent.
+  useEffect(() => {
+    let afgebroken = false;
+    (async () => {
+      for (let poging = 1; poging <= 3; poging++) {
+        try {
+          const res = await fetch("/api/stripe/create-payment-intent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              slug: PRODUCT_SLUG,
+              countryCode: "NL",
+              gedenkplekSlug: plekSlug,
+            }),
+          });
+          const data = await res.json();
+          if (afgebroken) return;
+          if (data.clientSecret) {
+            setClientSecret(data.clientSecret);
+            return;
+          }
+          setFout(data.error || "Kon de betaling niet starten.");
+        } catch {
+          setFout("Verbindingsfout. Probeer het zo nog eens.");
+        }
+        if (poging < 3) await new Promise((r) => setTimeout(r, 700 * poging));
+      }
+    })();
+    return () => {
+      afgebroken = true;
+    };
+  }, [plekSlug]);
+
+  const sluit = () => {
+    setZichtbaar(false);
+    setTimeout(onClose, 250);
+  };
+
+  const elementsOptions: StripeElementsOptions | undefined = clientSecret
+    ? {
+        clientSecret,
+        appearance: {
+          theme: "flat",
+          variables: {
+            colorPrimary: "#6aa9d6",
+            fontFamily: "system-ui, -apple-system, sans-serif",
+            borderRadius: "12px",
+          },
+        },
+      }
+    : undefined;
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center"
+      role="dialog"
+      aria-modal="true"
+    >
+      {/* Vervaagde plek op de achtergrond */}
+      <div
+        onClick={sluit}
+        className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
+          zichtbaar ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      {/* Het paneel dat van onderen omhoog schuift */}
+      <div
+        className={`relative w-full max-w-[460px] rounded-t-[2rem] bg-[#fdf9f4] px-6 pb-8 pt-3 shadow-[0_-10px_40px_rgba(40,50,70,0.25)] transition-transform duration-300 ease-out ${
+          zichtbaar ? "translate-y-0" : "translate-y-full"
+        }`}
+        style={{ maxHeight: "92vh", overflowY: "auto" }}
+      >
+        {/* Handvat + sluiten */}
+        <div className="mb-3 flex items-center justify-center">
+          <span className="h-1.5 w-10 rounded-full bg-stone-300" />
+        </div>
+        <button
+          type="button"
+          onClick={sluit}
+          aria-label="Sluiten"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white text-stone-500 shadow-sm transition hover:text-stone-800"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="h-4 w-4">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+
+        <div className="text-center">
+          <h2
+            style={{ fontFamily: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif' }}
+            className="text-[22px] text-stone-800"
+          >
+            Zet de Troostplek voor {plekNaam} online
+          </h2>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-stone-500">
+            Dan kun je 'm delen met familie en vrienden, en kunnen zij herinneringen
+            achterlaten. 12 euro voor een heel jaar.
+          </p>
+        </div>
+
+        <div className="mt-5">
+          {fout && !clientSecret ? (
+            <div className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-4 text-center text-[14px] text-rose-600">
+              {fout}
+            </div>
+          ) : !clientSecret || !stripePromise || !elementsOptions ? (
+            <div className="flex items-center justify-center py-10">
+              <span className="h-6 w-6 animate-spin rounded-full border-2 border-stone-300 border-t-[#6aa9d6]" />
+            </div>
+          ) : (
+            <Elements key={clientSecret} stripe={stripePromise} options={elementsOptions}>
+              <BetaalFormulier
+                clientSecret={clientSecret}
+                plekSlug={plekSlug}
+              />
+            </Elements>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BetaalFormulier({
+  clientSecret,
+  plekSlug,
+}: {
+  clientSecret: string;
+  plekSlug: string;
+}) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [email, setEmail] = useState("");
+  const [bezig, setBezig] = useState(false);
+  const [klaar, setKlaar] = useState(false);
+  const [fout, setFout] = useState<string | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+
+  const betaal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!stripe || !elements) return;
+    const mail = email.trim();
+    if (!mail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+      setFout("Vul een geldig e-mailadres in.");
+      emailRef.current?.focus();
+      return;
+    }
+    setBezig(true);
+    setFout(null);
+
+    // Metadata (e-mail) aan de betaling hangen, net als op de betaalpagina.
+    try {
+      await fetch("/api/stripe/create-payment-intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: PRODUCT_SLUG,
+          gedenkplekSlug: plekSlug,
+          email: mail,
+          name: mail,
+          paymentIntentId: clientSecret.split("_secret_")[0],
+        }),
+      });
+    } catch {
+      /* niet fataal: de betaling gaat door */
+    }
+
+    const { error } = await stripe.confirmPayment({
+      elements,
+      confirmParams: {
+        // Lukt een kaart zonder extra verificatie, dan blijven we hier (redirect:
+        // "if_required"). Vraagt de bank wél om bevestiging, dan keert de maker na
+        // de redirect terug op de eigen plek, die dan online staat.
+        return_url: `${window.location.origin}/${plekSlug}`,
+        payment_method_data: { billing_details: { email: mail } },
+      },
+      redirect: "if_required",
+    });
+
+    if (error) {
+      setFout(error.message ?? "Er ging iets mis met de betaling.");
+      setBezig(false);
+      return;
+    }
+    // Gelukt zonder redirect: de webhook zet de plek zo op online (Convex reactief).
+    setKlaar(true);
+    setBezig(false);
+  };
+
+  if (klaar) {
+    return (
+      <div className="py-6 text-center">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#eef5fb] text-[#6aa9d6]">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <p className="text-[16px] font-medium text-stone-800">Gelukt, dankjewel</p>
+        <p className="mt-1.5 text-[14px] leading-relaxed text-stone-500">
+          Je Troostplek komt nu online. Dat kan een paar tellen duren; daarna kun je
+          'm delen. Je ontvangt ook een bevestiging per mail.
+        </p>
+      </div>
+    );
+  }
+
+  const inputClass =
+    "w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:border-[#6aa9d6] focus:outline-none focus:ring-2 focus:ring-[#6aa9d6]/20";
+
+  return (
+    <form onSubmit={betaal} className="space-y-4">
+      <div>
+        <label className="mb-1.5 block text-sm font-medium text-stone-700">Je e-mailadres</label>
+        <input
+          ref={emailRef}
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="jij@voorbeeld.nl"
+          className={inputClass}
+        />
+        <p className="mt-1 text-[12px] text-stone-400">Voor je bevestiging en de factuur.</p>
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-sm font-medium text-stone-700">Betaalgegevens</label>
+        <div className="rounded-xl border border-stone-200 bg-white p-4">
+          <PaymentElement options={{ fields: { billingDetails: { name: "never" } } }} />
+        </div>
+      </div>
+
+      {fout && <p className="text-center text-[13px] text-rose-600">{fout}</p>}
+
+      <button
+        type="submit"
+        disabled={bezig || !stripe}
+        className="w-full rounded-xl bg-[#6aa9d6] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a97c4] disabled:opacity-60"
+      >
+        {bezig ? "Even…" : "Betaal 12 euro en zet online"}
+      </button>
+      <p className="text-center text-[11px] text-stone-400">
+        Veilig betalen via Stripe. Geen abonnement; je betaalt per jaar.
+      </p>
+    </form>
+  );
+}
