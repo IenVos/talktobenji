@@ -25,6 +25,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Echte 404 (geen soft-404): notFound() vóór het streamen aanroepen.
   if (!plek) notFound();
 
+  // Nog niet online (deel-slot: nog niet betaald): geen naam/herinnering lekken
+  // in de preview, en niet indexeren. De pagina zelf toont een "nog niet online"-
+  // scherm (voor de maker de beheer-stand).
+  if (plek.online === false) {
+    return {
+      title: "Troostplek",
+      robots: { index: false, follow: false },
+    };
+  }
+
   const openbaar = plek.zichtbaarheid === "openbaar";
   return {
     title: `${plek.naam} — Troostplek`,

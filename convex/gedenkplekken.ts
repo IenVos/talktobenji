@@ -64,6 +64,21 @@ async function isVrij(ctx: any, slug: string): Promise<boolean> {
   return !bestaand;
 }
 
+/**
+ * "Betalen om te delen": is deze plek publiek zichtbaar/deelbaar?
+ * - Plekken van vóór het deel-slot hebben geen `online`-veld (undefined) en
+ *   blijven zichtbaar (grandfather, niets wordt met terugwerkende kracht verborgen).
+ * - Nieuwe plekken starten op `online: false` (alleen de maker ziet 'm, via de
+ *   beheersleutel) en gaan op `true` zodra er betaald is (`verlengBetaling`).
+ * - Een betaalde plek waarvan de termijn is verlopen telt niet meer als online.
+ */
+function isOnline(plek: any): boolean {
+  if (plek.online === undefined) return true; // van vóór het deel-slot: zichtbaar
+  if (!plek.online) return false;
+  if (plek.betaaldTot != null && plek.betaaldTot <= Date.now()) return false;
+  return true;
+}
+
 async function vormPlek(ctx: any, plek: any, berichten: any[], beheer: boolean) {
   const fotoUrl = plek.hoofdfotoStorageId
     ? await ctx.storage.getUrl(plek.hoofdfotoStorageId)
@@ -89,6 +104,7 @@ async function vormPlek(ctx: any, plek: any, berichten: any[], beheer: boolean) 
     zichtbaarheid: plek.zichtbaarheid,
     betaald: plek.betaald,
     betaaldTot: plek.betaaldTot ?? null,
+    online: isOnline(plek),
     hartjes: plek.hartjes,
     berichten: items,
     beheer,
@@ -169,6 +185,7 @@ export const maakPlek = mutation({
       makerEmail: args.makerEmail?.trim() || undefined,
       zichtbaarheid: args.zichtbaarheid,
       betaald: false,
+      online: false, // "betalen om te delen": nieuwe plek is alleen voor de maker tot er betaald is
       hartjes: 0,
       aangemaakt: Date.now(),
     });
@@ -197,6 +214,11 @@ export const getBySlug = query({
       .withIndex("by_slug", (q) => q.eq("slug", slug))
       .first();
     if (!plek) return null;
+    // Deel-slot: zolang er niet betaald is, geeft de server geen inhoud vrij aan
+    // het publiek. Bezoekers (zonder beheersleutel) zien alleen "nog niet online";
+    // de maker ziet de plek wél, via getBeheer. Zo kan niemand het betalen
+    // omzeilen door de link zelf rond te sturen.
+    if (!isOnline(plek)) return { online: false as const };
     const alle = await ctx.db
       .query("gedenkBerichten")
       .withIndex("by_gedenkplek", (q) => q.eq("gedenkplekId", plek._id))
@@ -204,7 +226,7 @@ export const getBySlug = query({
     const zichtbaar = alle
       .filter((b) => b.goedgekeurd)
       .sort((a, b) => b.aangemaakt - a.aangemaakt);
-    return await vormPlek(ctx, plek, zichtbaar, false);
+    return { ...(await vormPlek(ctx, plek, zichtbaar, false)), online: true as const };
   },
 });
 
@@ -399,7 +421,8 @@ export const verlengBetaling = mutation({
     const periode = (dagen && dagen > 0 ? dagen : 365) * 86400000;
     const basis = plek.betaaldTot && plek.betaaldTot > nu ? plek.betaaldTot : nu;
     const betaaldTot = basis + periode;
-    await ctx.db.patch(plek._id, { betaald: true, betaaldTot });
+    // Betaald = online: vanaf nu is de plek publiek zichtbaar en deelbaar.
+    await ctx.db.patch(plek._id, { betaald: true, betaaldTot, online: true });
     return { ok: true, betaaldTot, makerEmail: plek.makerEmail ?? null, naam: plek.naam };
   },
 });

@@ -16,6 +16,9 @@ export function GedenkplekLive({
   // Beheer zonder aparte URL: op het apparaat van de maker wordt de gewone
   // pagina vanzelf de beheer-stand (sleutel in de browser onthouden).
   const [sleutel, setSleutel] = useState<string | undefined>(sleutelUrl);
+  // Pas tonen nadat we localStorage hebben gecontroleerd: zo ziet de maker nooit
+  // kort het "nog niet online"-scherm flitsen voor de beheer-stand laadt.
+  const [gecontroleerd, setGecontroleerd] = useState(false);
 
   // Geen globaal site-menu op de plek-pagina (eigen footer-logo volstaat).
   useEffect(() => {
@@ -39,6 +42,7 @@ export function GedenkplekLive({
     } catch {
       /* localStorage kan geblokkeerd zijn: dan via de geheime link beheren */
     }
+    setGecontroleerd(true);
   }, [slug, sleutelUrl]);
 
   const beheerData = useQuery(
@@ -70,10 +74,26 @@ export function GedenkplekLive({
   }
 
   const beheerActief = !!sleutel && !!beheerData;
-  const bron = beheerActief ? beheerData : publiek;
 
+  // Wacht tot de maker-check klaar is (localStorage) en, als er een sleutel is,
+  // tot de beheer-stand geladen is. Zo flitst het "nog niet online"-scherm niet.
+  if (!gecontroleerd) return <LaadScherm />;
+  if (sleutel && beheerData === undefined) return <LaadScherm />;
+
+  // Bezoeker (geen geldige beheersleutel): alleen de publieke query telt.
+  if (!beheerActief) {
+    if (publiek === undefined) return <LaadScherm />;
+    if (publiek === null) return <LaadScherm melding="Deze plek bestaat niet (meer)." />;
+    // Deel-slot: plek is nog niet online (nog niet betaald).
+    if (publiek.online === false) return <NogNietOnline />;
+  }
+
+  const bron = beheerActief ? beheerData : publiek;
   if (bron === undefined) return <LaadScherm />;
   if (bron === null) return <LaadScherm melding="Deze plek bestaat niet (meer)." />;
+  // De beheer-bron kan het minimale {online:false}-vormpje zijn als de publieke
+  // query dat teruggaf; bij beheer gebruiken we altijd beheerData (volledige plek).
+  if (!("naam" in bron)) return <LaadScherm />;
 
   const data: GedenkplekData = {
     slug,
@@ -85,6 +105,7 @@ export function GedenkplekLive({
     fotoUrl: bron.fotoUrl,
     kaarsjesCount: bron.hartjes,
     betaaldTot: bron.betaaldTot ?? null,
+    online: bron.online,
     berichten: bron.berichten.map((b) => ({
       id: b.id,
       naam: b.naam,
@@ -133,6 +154,33 @@ function LaadScherm({ melding }: { melding?: string }) {
       <p className="text-center text-[15px] text-stone-400">
         {melding ?? "Even laden…"}
       </p>
+    </div>
+  );
+}
+
+/** Deel-slot: de plek bestaat wel, maar is nog niet online (nog niet betaald).
+ *  Bezoekers zien geen inhoud, alleen deze rustige melding. */
+function NogNietOnline() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#faf7f2] to-[#eef1f5] px-8 text-center">
+      <p
+        style={{
+          fontFamily:
+            '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
+        }}
+        className="text-[22px] text-stone-600"
+      >
+        Deze Troostplek is nog niet online
+      </p>
+      <p className="mt-3 max-w-[300px] text-[14px] leading-relaxed text-stone-400">
+        De maker is deze plek nog aan het maken. Hij is binnenkort te zien.
+      </p>
+      <a
+        href="/gedenkplek"
+        className="mt-8 text-[13px] font-medium text-[#6aa9d6] transition hover:underline"
+      >
+        Maak ook een Troostplek
+      </a>
     </div>
   );
 }

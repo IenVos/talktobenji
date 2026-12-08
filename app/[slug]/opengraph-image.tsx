@@ -35,9 +35,11 @@ export default async function Image({
     slug: params.slug,
   }).catch(() => null);
 
-  const naam = plek?.naam ?? "Gedenkplek";
-  const foto = plek?.fotoUrl ?? null;
-  const datums = [plek?.vanaf, plek?.tot].filter(Boolean).join("   ·   ");
+  // Nog niet online (deel-slot): geen naam/foto tonen in de preview.
+  const data = plek && plek.online !== false ? plek : null;
+  const naam = data?.naam ?? "Troostplek";
+  const foto = data?.fotoUrl ?? null;
+  const datums = [data?.vanaf, data?.tot].filter(Boolean).join("   ·   ");
 
   return new ImageResponse(
     (

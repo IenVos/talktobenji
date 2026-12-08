@@ -146,8 +146,9 @@ export default function MaakGedenkplekPage() {
             </li>
           </ol>
           <p className="mt-4 border-t border-stone-100 pt-4 text-[13px] leading-relaxed text-stone-500">
-            Aanmaken en delen is gratis. Wil je de plek daarna online houden, dan is
-            dat <span className="font-medium text-stone-600">12 euro voor een jaar</span>.
+            Aanmaken en bekijken is gratis. Wil je de plek delen met familie en
+            vrienden, dan zet je 'm online voor{" "}
+            <span className="font-medium text-stone-600">12 euro voor een jaar</span>.
             Daarna kun je verlengen, of je plek downloaden en verwijderen.
           </p>
         </div>
@@ -351,7 +352,7 @@ function Intro({ onStart }: { onStart: () => void }) {
             Maak je eigen Troostplek
           </button>
           <p className="mt-3 text-[13px] text-stone-500">
-            Aanmaken en delen is gratis. Online houden is{" "}
+            Aanmaken en bekijken is gratis. Delen is{" "}
             <span className="font-medium text-stone-600">12 euro voor een jaar</span>.
           </p>
         </div>

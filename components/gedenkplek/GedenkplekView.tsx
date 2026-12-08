@@ -30,6 +30,7 @@ export type GedenkplekData = {
   kaarsjesCount: number;
   kaarsjesNamen?: string[];
   betaaldTot?: number | null; // M2 jaarmodel: vervaldatum (ms). Leeg = nog niet betaald.
+  online?: boolean; // deel-slot: is de plek publiek zichtbaar/deelbaar? (undefined = demo/oud = ja)
   berichten: GedenkBericht[];
 };
 
@@ -339,6 +340,10 @@ export function GedenkplekView({
       setHerBezig(false);
     }
   }
+
+  // Deel-slot: delen kan pas als de plek online is (betaald). undefined = demo/oude
+  // plek = gewoon tonen.
+  const online = data.online !== false;
 
   const wachtend = beheer ? data.berichten.filter((b) => b.goedgekeurd === false) : [];
   const zichtbaar = data.berichten.filter((b) => b.goedgekeurd !== false);
@@ -727,7 +732,8 @@ export function GedenkplekView({
           )}
         </div>
 
-        {/* Delen: directe knoppen + (op telefoon) het OS-deelvenster voor de rest */}
+        {/* Delen: directe knoppen (alleen als de plek online/betaald is) */}
+        {online && (
         <div className="mt-12 px-6">
           <p className="mb-3.5 text-center text-[13px] text-stone-400">
             Deel deze plek
@@ -837,6 +843,7 @@ export function GedenkplekView({
             Link gekopieerd
           </p>
         </div>
+        )}
 
         {/* Afsluiter: logo onderaan, leidt naar het zelf maken van een gedenkplek */}
         <div className="mt-14 flex flex-col items-center">
@@ -882,11 +889,27 @@ export function GedenkplekView({
                   Verleng met een jaar
                 </a>
               </div>
+            ) : data.online === false ? (
+              <div className="mx-auto max-w-[360px] rounded-2xl border border-[#cfe0ef] bg-[#eef5fb] p-5 text-center">
+                <p className="text-[14px] font-medium text-stone-700">
+                  Deze plek is nu alleen voor jou zichtbaar
+                </p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-stone-500">
+                  Zet 'm online om te delen met familie en vrienden. Dat kost 12
+                  euro voor een jaar. Aanmaken en invullen blijft gratis.
+                </p>
+                <a
+                  href={`/betalen/troostplek?plek=${data.slug}`}
+                  className="mt-3.5 inline-block rounded-xl bg-[#6aa9d6] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#5a97c4]"
+                >
+                  Zet online en deel
+                </a>
+              </div>
             ) : (
               <div className="mx-auto max-w-[360px] rounded-2xl border border-stone-200 bg-white/70 p-5 text-center">
                 <p className="text-[14px] leading-relaxed text-stone-600">
-                  Deze plek is nu gratis zichtbaar. Wil je 'm bewaren? Houd de
-                  Troostplek een jaar online voor 12 euro.
+                  Wil je deze plek online houden? Houd de Troostplek een jaar
+                  online voor 12 euro.
                 </p>
                 <a
                   href={`/betalen/troostplek?plek=${data.slug}`}
