@@ -164,7 +164,7 @@ export const sendGedenkWelkom = internalAction({
     const html = `
       <div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: 0 auto; color: #2d3748; background: #faf7f2; padding: 32px 26px; border-radius: 16px;">
         <p style="font-size: 16px; line-height: 1.7; margin: 0 0 4px;">De Troostplek voor <strong>${plekNaam}</strong> staat klaar.</p>
-        <p style="font-size: 15px; line-height: 1.7; margin: 0 0 4px;">Alleen jij kunt 'm nu zien. Je kunt 'm rustig vullen met foto's en herinneringen en bekijken hoe hij wordt. Wil je 'm delen met familie en vrienden, dan zet je 'm online voor 12 euro per jaar.</p>
+        <p style="font-size: 15px; line-height: 1.7; margin: 0 0 4px;">Alleen jij kunt 'm nu zien. Je kunt 'm rustig vullen met foto's en herinneringen en bekijken hoe hij wordt. Wil je 'm delen met familie en vrienden, dan zet je 'm online voor 12 euro per jaar. Na dat jaar kun je verlengen, of je plek downloaden en verwijderen.</p>
         <div style="margin: 24px 0 8px;">
           <a href="${beheerUrl}" style="background-color: #6aa9d6; color: #ffffff; padding: 13px 28px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-block;">Bekijk je Troostplek</a>
         </div>
@@ -173,7 +173,7 @@ export const sendGedenkWelkom = internalAction({
           <p style="margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: #5a6472; word-break: break-all;">${beheerUrl}</p>
           <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8a8178;">Hiermee kom je altijd bij je plek om 'm te vullen, te bekijken en te beheren, ook op een ander apparaat.</p>
         </div>
-        <p style="font-size: 14px; line-height: 1.7; margin: 20px 0 0; color: #5a6472;">Aanmaken en bekijken is gratis. Online zetten om te delen is 12 euro voor een jaar; daarna kun je verlengen, of je plek downloaden en verwijderen. Je hoeft nu niets te doen.</p>
+        <p style="font-size: 14px; line-height: 1.7; margin: 20px 0 0; color: #5a6472;">Je hoeft nu niets te doen.</p>
         <p style="font-size: 12px; color: #a7a097; margin-top: 26px; border-top: 1px solid #ece5d9; padding-top: 16px; line-height: 1.6;">Je krijgt deze mail omdat je deze Troostplek hebt gemaakt op Talk To Benji.</p>
       </div>
     `;
