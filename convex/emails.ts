@@ -153,6 +153,10 @@ export const sendGedenkWelkom = internalAction({
     plekNaam: v.string(),
     slug: v.string(),
     beheertoken: v.string(),
+    vanaf: v.optional(v.string()),
+    tot: v.optional(v.string()),
+    herinnering: v.optional(v.string()),
+    fotoStorageId: v.optional(v.id("_storage")),
   },
   handler: async (ctx, args) => {
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
@@ -161,10 +165,29 @@ export const sendGedenkWelkom = internalAction({
     const beheerUrl = `https://www.talktobenji.com/${args.slug}?sleutel=${args.beheertoken}`;
     const plekNaam = escapeHtml(args.plekNaam);
 
+    // Voorbeeld-kaartje van de plek (foto rond bovenaan, dan naam, jaren, herinnering).
+    const fotoUrl = args.fotoStorageId
+      ? await ctx.storage.getUrl(args.fotoStorageId)
+      : null;
+    const jaren = [args.vanaf, args.tot].filter(Boolean).join(" · ");
+    const herinnering = args.herinnering?.trim();
+    const kaartje = `
+        <div style="background: #f3f8fc; border: 1px solid #e6eef6; border-radius: 16px; padding: 26px 22px; margin: 22px 0; text-align: center;">
+          ${
+            fotoUrl
+              ? `<img src="${fotoUrl}" alt="" width="116" height="116" style="width: 116px; height: 116px; border-radius: 50%; object-fit: cover; border: 4px solid #ffffff; box-shadow: 0 2px 12px rgba(0,0,0,0.08);" />`
+              : ""
+          }
+          <p style="font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; font-size: 22px; color: #2d3748; margin: ${fotoUrl ? "14px" : "0"} 0 2px;">${plekNaam}</p>
+          ${jaren ? `<p style="font-size: 12px; letter-spacing: 2px; color: #a0aec0; margin: 0 0 14px;">${escapeHtml(jaren)}</p>` : ""}
+          ${herinnering ? `<p style="font-style: italic; font-size: 14px; line-height: 1.7; color: #4a5568; margin: ${jaren ? "0" : "12px"} 0 0;">${escapeHtml(herinnering)}</p>` : ""}
+        </div>`;
+
     const html = `
       <div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: 0 auto; color: #2d3748; background: #faf7f2; padding: 32px 26px; border-radius: 16px;">
         <p style="font-size: 16px; line-height: 1.7; margin: 0 0 4px;">De Troostplek voor <strong>${plekNaam}</strong> staat klaar.</p>
-        <p style="font-size: 15px; line-height: 1.7; margin: 0 0 4px;">Alleen jij kunt 'm nu zien. Je kunt 'm rustig vullen met foto's en herinneringen en bekijken hoe hij wordt. Wil je 'm delen met familie en vrienden, dan zet je 'm online voor 12 euro per jaar. Na dat jaar kun je verlengen, of je plek downloaden en verwijderen.</p>
+        <p style="font-size: 15px; line-height: 1.7; margin: 0 0 4px;">Hij is nu alleen voor jou. Neem rustig de tijd om 'm te vullen met foto's en lieve herinneringen. Wanneer je eraan toe bent, deel je 'm met wie je wilt.</p>
+        ${kaartje}
         <div style="margin: 24px 0 8px;">
           <a href="${beheerUrl}" style="background-color: #6aa9d6; color: #ffffff; padding: 13px 28px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-block;">Bekijk je Troostplek</a>
         </div>

@@ -198,6 +198,11 @@ export const maakPlek = mutation({
         plekNaam: naam,
         slug,
         beheertoken,
+        // Voor het voorbeeld-kaartje in de mail (foto + info van de plek).
+        vanaf: args.vanaf?.trim() || undefined,
+        tot: args.tot?.trim() || undefined,
+        herinnering: args.herinnering.trim(),
+        fotoStorageId: args.hoofdfotoStorageId,
       });
     }
 
