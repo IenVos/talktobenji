@@ -437,8 +437,9 @@ function KlaarScherm({ slug, beheertoken }: { slug: string; beheertoken: string 
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-stone-500">
           Alleen jij kunt 'm nu zien. Vul 'm rustig aan met foto's en herinneringen en
-          bekijk hoe hij wordt. Wil je 'm delen met familie en vrienden, dan zet je 'm
-          online voor 12 euro per jaar, op de plek zelf.
+          bekijk hoe hij wordt. Wil je dat familie en vrienden ook herinneringen delen?
+          Zet 'm online voor 12 euro per jaar, hier op de plek zelf. Daarna kun je 'm
+          downloaden of verlengen.
         </p>
 
         <a

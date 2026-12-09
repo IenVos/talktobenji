@@ -85,7 +85,7 @@ export function GedenkplekLive({
     if (publiek === undefined) return <LaadScherm />;
     if (publiek === null) return <LaadScherm melding="Deze plek bestaat niet (meer)." />;
     // Deel-slot: plek is nog niet online (nog niet betaald).
-    if (publiek.online === false) return <NogNietOnline />;
+    if (publiek.online === false) return <NogNietOnline naam={publiek.naam} />;
   }
 
   const bron = beheerActief ? beheerData : publiek;
@@ -93,7 +93,7 @@ export function GedenkplekLive({
   if (bron === null) return <LaadScherm melding="Deze plek bestaat niet (meer)." />;
   // De beheer-bron kan het minimale {online:false}-vormpje zijn als de publieke
   // query dat teruggaf; bij beheer gebruiken we altijd beheerData (volledige plek).
-  if (!("naam" in bron)) return <LaadScherm />;
+  if (!("berichten" in bron)) return <LaadScherm />;
 
   const data: GedenkplekData = {
     slug,
@@ -161,7 +161,7 @@ function LaadScherm({ melding }: { melding?: string }) {
 
 /** Deel-slot: de plek bestaat wel, maar is nog niet online (nog niet betaald).
  *  Bezoekers zien geen inhoud, alleen deze rustige melding. */
-function NogNietOnline() {
+function NogNietOnline({ naam }: { naam?: string }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#faf7f2] to-[#eef1f5] px-8 text-center">
       <p
@@ -171,7 +171,9 @@ function NogNietOnline() {
         }}
         className="text-[22px] text-stone-600"
       >
-        Deze Troostplek is nog niet online
+        {naam
+          ? `De Troostplek voor ${naam} is nog niet online`
+          : "Deze Troostplek is nog niet online"}
       </p>
       <p className="mt-3 max-w-[300px] text-[14px] leading-relaxed text-stone-400">
         De maker is deze plek nog aan het maken. Hij is binnenkort te zien.

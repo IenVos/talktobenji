@@ -196,7 +196,6 @@ export const sendGedenkWelkom = internalAction({
           <p style="margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: #5a6472; word-break: break-all;">${beheerUrl}</p>
           <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8a8178;">Hiermee kom je altijd bij je plek om 'm te vullen, te bekijken en te beheren, ook op een ander apparaat.</p>
         </div>
-        <p style="font-size: 14px; line-height: 1.7; margin: 20px 0 0; color: #5a6472;">Je hoeft nu niets te doen.</p>
         <p style="font-size: 12px; color: #a7a097; margin-top: 26px; border-top: 1px solid #ece5d9; padding-top: 16px; line-height: 1.6;">Je krijgt deze mail omdat je deze Troostplek hebt gemaakt op Talk To Benji.</p>
       </div>
     `;

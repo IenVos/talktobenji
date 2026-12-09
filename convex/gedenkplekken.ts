@@ -223,7 +223,9 @@ export const getBySlug = query({
     // het publiek. Bezoekers (zonder beheersleutel) zien alleen "nog niet online";
     // de maker ziet de plek wél, via getBeheer. Zo kan niemand het betalen
     // omzeilen door de link zelf rond te sturen.
-    if (!isOnline(plek)) return { online: false as const };
+    // Nog niet online: alleen de naam vrijgeven (voor de "nog niet online"-pagina),
+    // verder niets. Zo weet een bezoeker met de link om welke plek het gaat.
+    if (!isOnline(plek)) return { online: false as const, naam: plek.naam };
     const alle = await ctx.db
       .query("gedenkBerichten")
       .withIndex("by_gedenkplek", (q) => q.eq("gedenkplekId", plek._id))
