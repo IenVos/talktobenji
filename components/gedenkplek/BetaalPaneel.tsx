@@ -21,11 +21,14 @@ export function BetaalPaneel({
   plekSlug,
   plekNaam,
   prefillEmail,
+  modus = "online",
   onClose,
 }: {
   plekSlug: string;
   plekNaam: string;
   prefillEmail?: string;
+  /** "online" = eerste keer online zetten, "verleng" = een al-online plek verlengen. */
+  modus?: "online" | "verleng";
   onClose: () => void;
 }) {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -136,11 +139,14 @@ export function BetaalPaneel({
 
         <div className="text-center">
           <h2 className="text-[20px] font-semibold text-stone-800">
-            Zet de Troostplek voor {plekNaam} online
+            {modus === "verleng"
+              ? `Verleng de Troostplek voor ${plekNaam}`
+              : `Zet de Troostplek voor ${plekNaam} online`}
           </h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-stone-500">
-            Dan kunnen familie en vrienden ook herinneringen bij je achterlaten.
-            12 euro per jaar. Daarna kun je 'm downloaden of verlengen.
+            {modus === "verleng"
+              ? "Zo blijft 'ie nog een jaar online, zodat familie en vrienden herinneringen kunnen blijven delen. 12 euro per jaar."
+              : "Dan kunnen familie en vrienden ook herinneringen bij je achterlaten. 12 euro per jaar. Daarna kun je 'm downloaden of verlengen."}
           </p>
         </div>
 
@@ -159,6 +165,7 @@ export function BetaalPaneel({
                 clientSecret={clientSecret}
                 plekSlug={plekSlug}
                 prefillEmail={prefillEmail}
+                modus={modus}
               />
             </Elements>
           )}
@@ -172,10 +179,12 @@ function BetaalFormulier({
   clientSecret,
   plekSlug,
   prefillEmail,
+  modus = "online",
 }: {
   clientSecret: string;
   plekSlug: string;
   prefillEmail?: string;
+  modus?: "online" | "verleng";
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -257,8 +266,9 @@ function BetaalFormulier({
         </div>
         <p className="text-[16px] font-medium text-stone-800">Gelukt, dankjewel</p>
         <p className="mt-1.5 text-[14px] leading-relaxed text-stone-500">
-          Je Troostplek komt nu online. Dat kan een paar tellen duren; daarna kun je
-          'm delen. Je ontvangt ook een bevestiging per mail.
+          {modus === "verleng"
+            ? "Je Troostplek blijft nog een jaar online. Je ontvangt ook een bevestiging per mail."
+            : "Je Troostplek komt nu online. Dat kan een paar tellen duren; daarna kun je 'm delen. Je ontvangt ook een bevestiging per mail."}
         </p>
       </div>
     );
@@ -296,7 +306,7 @@ function BetaalFormulier({
         disabled={bezig || !stripe}
         className="w-full rounded-xl bg-[#6aa9d6] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a97c4] disabled:opacity-60"
       >
-        {bezig ? "Even…" : "Betaal 12 euro en zet online"}
+        {bezig ? "Even…" : modus === "verleng" ? "Betaal 12 euro en verleng" : "Betaal 12 euro en zet online"}
       </button>
       <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 pt-1 text-stone-400">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3" aria-hidden="true">

@@ -266,6 +266,7 @@ export async function POST(req: NextRequest) {
               <div style="margin:24px 0;">
                 <a href="${plekUrl}" style="background-color:#6d84a8;color:white;padding:13px 26px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600;display:inline-block;">Naar de plek</a>
               </div>
+              <p style="font-size:15px;line-height:1.8;color:#4a5568;">Op je plek vind je onderaan ook een knop <strong>Download als pdf</strong>, zodat je 'm altijd als klein troostboek kunt bewaren.</p>
               <p style="font-size:15px;line-height:1.8;color:#4a5568;">Tegen het einde van het jaar krijg je van ons een seintje. Je kunt dan verlengen, of de plek downloaden en verwijderen. Je hoeft nu niets te doen.</p>
               <p style="font-size:13px;color:#a0aec0;margin-top:24px;">Je factuur (${invoiceNr}) vind je als bijlage bij deze e-mail.</p>
               <p style="font-size:14px;color:#718096;">Vragen? Stuur een mail naar <a href="mailto:contactmetien@talktobenji.com" style="color:#6d84a8;">contactmetien@talktobenji.com</a>.</p>

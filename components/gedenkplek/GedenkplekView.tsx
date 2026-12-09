@@ -330,6 +330,7 @@ export function GedenkplekView({
 
   // Betaalpaneel (slide-up) voor "zet online / verleng".
   const [betaalOpen, setBetaalOpen] = useState(false);
+  const [betaalModus, setBetaalModus] = useState<"online" | "verleng">("online");
 
   // Delen: schone publieke URL + knoppen. Client-side bepaald (geen SSR-mismatch).
   const [deelUrl, setDeelUrl] = useState("");
@@ -549,7 +550,7 @@ export function GedenkplekView({
                       setHerEdit(true);
                     }}
                     aria-label="Herinnering aanpassen"
-                    className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-stone-400 shadow-sm transition hover:text-[#6aa9d6]"
+                    className="gp-print-verbergen absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-stone-400 shadow-sm transition hover:text-[#6aa9d6]"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -573,7 +574,7 @@ export function GedenkplekView({
                   setHerTekst("");
                   setHerEdit(true);
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-stone-300 bg-white/40 px-6 py-6 text-[14px] text-stone-400 transition hover:border-[#6aa9d6] hover:text-[#6aa9d6]"
+                className="gp-print-verbergen flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-stone-300 bg-white/40 px-6 py-6 text-[14px] text-stone-400 transition hover:border-[#6aa9d6] hover:text-[#6aa9d6]"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -593,7 +594,7 @@ export function GedenkplekView({
         )}
 
         {/* Hartje loslaten */}
-        <div className="mt-12 px-6">
+        <div className="gp-print-verbergen mt-12 px-6">
           <HartLoslaten
             count={hartCount}
             slug={data.slug}
@@ -614,12 +615,12 @@ export function GedenkplekView({
           >
             Herinneringen
           </h2>
-          <p className="mt-1 text-center text-[13px] text-stone-400">
+          <p className="gp-print-verbergen mt-1 text-center text-[13px] text-stone-400">
             Laat een herinnering of een lief woord achter
           </p>
 
           {/* Formulier */}
-          <div className="mt-6 rounded-2xl bg-white/70 p-4 shadow-sm ring-1 ring-stone-100">
+          <div className="gp-print-verbergen mt-6 rounded-2xl bg-white/70 p-4 shadow-sm ring-1 ring-stone-100">
             <input
               type="text"
               value={bNaam}
@@ -689,7 +690,7 @@ export function GedenkplekView({
 
           {/* Beheer: wachtrij met inline goedkeuren/weghalen */}
           {beheer && wachtend.length > 0 && (
-            <div className="mt-6">
+            <div className="gp-print-verbergen mt-6">
               <p className="mb-2 text-center text-[13px] font-medium text-amber-700">
                 {wachtend.length}{" "}
                 {wachtend.length === 1
@@ -738,7 +739,7 @@ export function GedenkplekView({
                     <button
                       type="button"
                       onClick={() => onVerwijder?.(b.id!)}
-                      className="mt-2 text-[12px] text-stone-400 transition hover:text-rose-500"
+                      className="gp-print-verbergen mt-2 text-[12px] text-stone-400 transition hover:text-rose-500"
                     >
                       Weghalen
                     </button>
@@ -751,7 +752,7 @@ export function GedenkplekView({
 
         {/* Delen: directe knoppen (alleen als de plek online/betaald is) */}
         {online && (
-        <div className="mt-12 px-6">
+        <div className="gp-print-verbergen mt-12 px-6">
           <p className="mb-3.5 text-center text-[13px] text-stone-400">
             Deel deze plek
           </p>
@@ -879,7 +880,7 @@ export function GedenkplekView({
         )}
 
         {/* Afsluiter: logo onderaan, leidt naar het zelf maken van een gedenkplek */}
-        <div className="mt-14 flex flex-col items-center">
+        <div className="gp-print-verbergen mt-14 flex flex-col items-center">
           <p className="text-center text-[11px] tracking-wide text-stone-300">
             Met zorg gemaakt op
           </p>
@@ -901,7 +902,7 @@ export function GedenkplekView({
 
         {/* Beheer: deze plek een jaar online houden (Troostplek-jaarmodel). */}
         {beheer && data.slug && (
-          <div className="mt-10 px-6">
+          <div className="gp-print-verbergen mt-10 px-6">
             {data.betaaldTot && data.betaaldTot > Date.now() ? (
               <div className="mx-auto max-w-[360px] rounded-2xl border border-stone-200 bg-white/70 p-4 text-center">
                 <p className="text-[13px] text-stone-500">
@@ -917,7 +918,7 @@ export function GedenkplekView({
                 </p>
                 <button
                   type="button"
-                  onClick={() => setBetaalOpen(true)}
+                  onClick={() => { setBetaalModus("verleng"); setBetaalOpen(true); }}
                   className="mt-2 inline-block text-[13px] font-medium text-[#6aa9d6] hover:underline"
                 >
                   Verleng met een jaar
@@ -934,7 +935,7 @@ export function GedenkplekView({
                 </p>
                 <button
                   type="button"
-                  onClick={() => setBetaalOpen(true)}
+                  onClick={() => { setBetaalModus("online"); setBetaalOpen(true); }}
                   className="mt-3.5 inline-block rounded-xl bg-[#6aa9d6] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#5a97c4]"
                 >
                   Zet online en deel
@@ -948,7 +949,7 @@ export function GedenkplekView({
                 </p>
                 <button
                   type="button"
-                  onClick={() => setBetaalOpen(true)}
+                  onClick={() => { setBetaalModus("online"); setBetaalOpen(true); }}
                   className="mt-3 inline-block rounded-xl bg-[#6aa9d6] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#5a97c4]"
                 >
                   Houd deze plek online
@@ -959,30 +960,55 @@ export function GedenkplekView({
         )}
 
         {/* Beheer: plek verwijderen (kleine prullenbak gecentreerd onderaan) */}
-        {beheer && onVerwijderPlek && (
-          <div className="mt-8 flex justify-center px-6">
-            <button
-              type="button"
-              onClick={() => setBevestigVerwijder(true)}
-              aria-label="Deze gedenkplek verwijderen"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-stone-200 transition hover:bg-rose-50 hover:text-rose-500"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4"
+        {beheer && (
+          <div className="gp-print-verbergen mt-10 flex flex-col items-center gap-4 px-6">
+            {online && (
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white/70 px-5 py-2.5 text-[13px] font-medium text-stone-600 shadow-sm transition hover:bg-white hover:text-stone-800"
               >
-                <path d="M3 6h18" />
-                <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                <path d="M10 11v6" />
-                <path d="M14 11v6" />
-              </svg>
-            </button>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M12 15V3" />
+                </svg>
+                Download als pdf
+              </button>
+            )}
+            {onVerwijderPlek && (
+              <button
+                type="button"
+                onClick={() => setBevestigVerwijder(true)}
+                aria-label="Deze Troostplek verwijderen"
+                className="inline-flex items-center gap-1.5 text-[12px] text-stone-400 transition hover:text-rose-500"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                </svg>
+                Verwijderen
+              </button>
+            )}
           </div>
         )}
 
@@ -1127,6 +1153,7 @@ export function GedenkplekView({
           plekSlug={data.slug}
           plekNaam={data.naam}
           prefillEmail={data.makerEmail}
+          modus={betaalModus}
           onClose={() => setBetaalOpen(false)}
         />
       )}
@@ -1134,6 +1161,34 @@ export function GedenkplekView({
       <style jsx>{`
         .gp-page {
           background: #e9edf2;
+        }
+        /* Download als pdf: de plek wordt een rustig troostboek. We verbergen de
+           interactieve/beheer-onderdelen en laten de echte opmaak (hero, foto's,
+           herinneringen) staan, met geforceerde kleuren zodat de lucht meeprint. */
+        @media print {
+          :global(body) {
+            background: #ffffff !important;
+          }
+          .gp-print-verbergen {
+            display: none !important;
+          }
+          .gp-page {
+            background: #ffffff !important;
+            display: block !important;
+            padding: 0 !important;
+          }
+          .gp-root {
+            max-width: none !important;
+            width: 100% !important;
+            min-height: auto !important;
+            padding-bottom: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
         }
         .gp-deel-knop {
           display: flex;
