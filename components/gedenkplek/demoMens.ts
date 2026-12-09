@@ -1,49 +1,55 @@
 import type { GedenkplekData } from "@/components/gedenkplek/GedenkplekView";
 
 // Voorbeeld van een Troostplek voor een dierbare (mens), voor de pagina
-// /gedenkplek-voor-een-dierbare. Bewust zonder gezichtsfoto's: de plek leunt op
-// warme herinneringen en toont een nette letter-initiaal in plaats van een foto.
-// Zo blijft het respectvol en oogt het niet als een nep-portret van een echt persoon.
+// /gedenkplek-voor-een-dierbare. Voorbeeld: Joris (62). Namen bewust anders dan
+// in de Storm-demo, zodat de twee voorbeelden niet op elkaar lijken.
 const dag = 86400000;
 
 export const demoMens: GedenkplekData = {
-  naam: "Wim",
+  naam: "Joris",
   type: "mens",
-  vanaf: "1945",
+  vanaf: "1962",
   tot: "2024",
   herinnering:
-    "Negenenzeventig jaar vol warmte, verhalen in de schuur en een deur die altijd openstond. Pap, opa en vriend voor iedereen die hem kende. We missen je stem in huis, maar we dragen je overal met ons mee.",
-  kaarsjesCount: 52,
-  kaarsjesNamen: ["Anja", "Peter", "Sanne", "Tom", "Els", "Johan", "Marga", "Kees"],
+    "Tweeënzestig jaar vol leven: handen in de moestuin, de fiets door weer en wind, en zomers met de caravan. Altijd een verhaal, altijd tijd voor een ander. We missen je enorm, maar je zit in alles wat je ons hebt geleerd.",
+  fotoUrl: "/gedenkplek-demo/joris-portret.jpg",
+  kaarsjesCount: 47,
+  kaarsjesNamen: ["Karin", "Rob", "Maud", "Hugo", "Els", "Johan", "Marga", "Kees"],
   berichten: [
     {
-      naam: "Anja",
+      naam: "Karin",
       tekst:
-        "Je handen die altijd bezig waren, in de schuur, in de tuin, met een kop koffie voor wie langskwam. Ik hoor je nog roepen vanuit de werkplaats. Dag lieve pap.",
+        "Je moestuin stond er nog nooit zo mooi bij. Elke tomaat die rijp wordt, denk ik aan jou. Dag lieve Joris.",
+      fotoUrl: "/gedenkplek-demo/joris-moestuin.jpg",
+      fotoMaat: "groot",
       aangemaakt: Date.now() - 1 * dag,
     },
     {
-      naam: "Peter",
+      naam: "Rob",
       tekst:
-        "Zondag zonder jouw verhalen voelt zo stil. Bedankt voor alle jaren waarin je er gewoon altijd was.",
+        "De zondagochtendritten op de fiets, jij altijd voorop. Ik trap ze nu voor jou.",
+      fotoUrl: "/gedenkplek-demo/joris-fiets.jpg",
+      fotoMaat: "normaal",
       aangemaakt: Date.now() - 2 * dag,
     },
     {
-      naam: "Sanne",
+      naam: "Maud",
       tekst:
-        "Opa, jij leerde me schaken aan de keukentafel. Dat bord pak ik nu vaker, voor jou. 🤍",
+        "Opa, jij leerde me schaken en onkruid wieden, allebei met evenveel geduld. Ik mis onze middagen in de tuin. 🤍",
       aangemaakt: Date.now() - 3 * dag,
     },
     {
-      naam: "Tom",
+      naam: "Hugo",
       tekst:
-        "Wat een lieve, wijze man. Ik denk nog vaak aan onze gesprekken op het bankje in de tuin.",
+        "Wat een warme, nuchtere man. Altijd een praatje, altijd een helpende hand. De buurt is leger zonder hem.",
       aangemaakt: Date.now() - 4 * dag,
     },
     {
       naam: "Els",
       tekst:
-        "Wim stond altijd klaar, met raad en een warm woord. De straat is leger zonder hem.",
+        "Onze kampeerzomers, jij met je strohoed voor de caravan en de koffie erbij. Die rust vergeet ik nooit.",
+      fotoUrl: "/gedenkplek-demo/joris-camping.jpg",
+      fotoMaat: "normaal",
       aangemaakt: Date.now() - 6 * dag,
     },
     {
@@ -53,21 +59,23 @@ export const demoMens: GedenkplekData = {
       aangemaakt: Date.now() - 9 * dag,
     },
     {
-      naam: "Marieke",
+      naam: "Marga",
       tekst:
-        "Je stem in de gang,\njouw jas aan de kapstok,\nje bent hier niet meer,\nen toch, elk uur.",
+        "Een kop koffie bij het raam, even stil samen. Dat waren de mooiste momenten.",
+      fotoUrl: "/gedenkplek-demo/joris-thuis.jpg",
+      fotoMaat: "klein",
       aangemaakt: Date.now() - 13 * dag,
     },
     {
-      naam: "Marga",
+      naam: "Nienke",
       tekst:
-        "Voor alles wat je gaf, en de rust die je uitstraalde. Rust nu zelf maar zacht, lieve Wim.",
+        "Je stem in de gang,\njouw jas aan de kapstok,\nje bent hier niet meer,\nen toch, elk uur.",
       aangemaakt: Date.now() - 18 * dag,
     },
     {
       naam: "Kees",
       tekst:
-        "Een leven lang zorgen voor anderen, altijd met een glimlach. Dag Wim, je blijft bij ons.",
+        "Een leven lang zorgen voor anderen, altijd met een glimlach. Dag Joris, je blijft bij ons.",
       aangemaakt: Date.now() - 25 * dag,
     },
   ],
