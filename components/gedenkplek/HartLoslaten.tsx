@@ -106,11 +106,11 @@ export function HartLoslaten({
       </p>
       {opIsOp ? (
         <p className="mt-1 text-center text-[13px] text-stone-400">
-          Je hebt je hartje losgelaten 🤍
+          Je hartje straalt nu als ster aan de hemel 🤍
         </p>
       ) : (
         <p className="mt-1 text-center text-[13px] text-stone-400">
-          Tik op het hart om er een los te laten
+          Laat een hartje los, dan verschijnt er weer een ster aan de hemel
         </p>
       )}
 
