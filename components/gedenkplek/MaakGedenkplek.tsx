@@ -340,7 +340,9 @@ function Intro({ demo, onStart }: { demo: GedenkplekData; onStart: () => void })
             Maak je eigen Troostplek
           </button>
           <p className="mx-auto mt-3 max-w-[290px] text-[13px] leading-relaxed text-stone-400 [text-wrap:balance]">
-            Aanmaken is gratis. Wil je je Troostplek delen? Dat kost €12 per jaar.
+            Aanmaken is gratis. Wil je dat familie en vrienden ook herinneringen
+            delen? Zet 'm online voor 12 euro per jaar. Daarna kun je 'm downloaden
+            of verlengen.
           </p>
         </div>
       </div>
