@@ -18,7 +18,9 @@ export default function MaakGedenkplekPage() {
   const maakPlek = useMutation(api.gedenkplekken.maakPlek);
   const genUpload = useMutation(api.gedenkplekken.generateUploadUrl);
 
-  const [type, setType] = useState<"huisdier" | "mens">("huisdier");
+  // Vast type: de keuze Huisdier/Dierbare is uit het formulier gehaald (hij deed
+  // niets zichtbaars). De backend verwacht nog wel een type, dus we sturen een vaste.
+  const type = "huisdier" as const;
   const [naam, setNaam] = useState("");
   const [slugBewerkt, setSlugBewerkt] = useState(false);
   const [slug, setSlug] = useState("");
@@ -190,22 +192,6 @@ export default function MaakGedenkplekPage() {
               className="hidden"
             />
             <span className="mt-2 text-[12px] text-stone-400">Tik om een foto te kiezen</span>
-          </div>
-
-          {/* Type */}
-          <div className="flex rounded-xl bg-white p-1 ring-1 ring-stone-200">
-            {(["huisdier", "mens"] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setType(t)}
-                className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
-                  type === t ? "bg-[#6aa9d6] text-white" : "text-stone-500"
-                }`}
-              >
-                {t === "huisdier" ? "Huisdier" : "Dierbare"}
-              </button>
-            ))}
           </div>
 
           <Veld label="Naam">
