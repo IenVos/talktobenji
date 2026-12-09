@@ -139,8 +139,8 @@ export function BetaalPaneel({
             Zet de Troostplek voor {plekNaam} online
           </h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-stone-500">
-            Dan kun je 'm delen met familie en vrienden, en kunnen zij herinneringen
-            achterlaten. 12 euro voor een heel jaar.
+            Dan kunnen familie en vrienden ook herinneringen bij je achterlaten.
+            12 euro per jaar. Daarna kun je 'm downloaden of verlengen.
           </p>
         </div>
 
