@@ -7,43 +7,43 @@ import type { GedenkplekData } from "@/components/gedenkplek/GedenkplekView";
 const dag = 86400000;
 
 export const demoMens: GedenkplekData = {
-  naam: "Riet",
+  naam: "Wim",
   type: "mens",
   vanaf: "1945",
   tot: "2024",
   herinnering:
-    "Negenenzeventig jaar vol warmte, soep op zondag en een deur die altijd openstond. Mam, oma en vriendin voor iedereen die haar kende. We missen je stem in huis, maar we dragen je overal met ons mee.",
+    "Negenenzeventig jaar vol warmte, verhalen in de schuur en een deur die altijd openstond. Pap, opa en vriend voor iedereen die hem kende. We missen je stem in huis, maar we dragen je overal met ons mee.",
   kaarsjesCount: 52,
   kaarsjesNamen: ["Anja", "Peter", "Sanne", "Tom", "Els", "Johan", "Marga", "Kees"],
   berichten: [
     {
       naam: "Anja",
       tekst:
-        "Je handen die altijd bezig waren, met deeg, met wol, met een kop thee voor wie langskwam. Ik hoor je nog roepen vanuit de keuken. Dag lieve mam.",
+        "Je handen die altijd bezig waren, in de schuur, in de tuin, met een kop koffie voor wie langskwam. Ik hoor je nog roepen vanuit de werkplaats. Dag lieve pap.",
       aangemaakt: Date.now() - 1 * dag,
     },
     {
       naam: "Peter",
       tekst:
-        "Zondag zonder jouw soep voelt zo stil. Bedankt voor alle jaren waarin je er gewoon altijd was.",
+        "Zondag zonder jouw verhalen voelt zo stil. Bedankt voor alle jaren waarin je er gewoon altijd was.",
       aangemaakt: Date.now() - 2 * dag,
     },
     {
       naam: "Sanne",
       tekst:
-        "Oma, jij leerde me breien aan de keukentafel. Die trui maak ik nu af, voor jou. 🤍",
+        "Opa, jij leerde me schaken aan de keukentafel. Dat bord pak ik nu vaker, voor jou. 🤍",
       aangemaakt: Date.now() - 3 * dag,
     },
     {
       naam: "Tom",
       tekst:
-        "Wat een lieve, wijze vrouw. Ik denk nog vaak aan onze gesprekken op het bankje in de tuin.",
+        "Wat een lieve, wijze man. Ik denk nog vaak aan onze gesprekken op het bankje in de tuin.",
       aangemaakt: Date.now() - 4 * dag,
     },
     {
       naam: "Els",
       tekst:
-        "Riet stond altijd klaar, met raad en een warm woord. De straat is leger zonder haar.",
+        "Wim stond altijd klaar, met raad en een warm woord. De straat is leger zonder hem.",
       aangemaakt: Date.now() - 6 * dag,
     },
     {
@@ -55,19 +55,19 @@ export const demoMens: GedenkplekData = {
     {
       naam: "Marieke",
       tekst:
-        "Je stem in de gang,\njouw soep op het vuur,\nje bent hier niet meer,\nen toch, elk uur.",
+        "Je stem in de gang,\njouw jas aan de kapstok,\nje bent hier niet meer,\nen toch, elk uur.",
       aangemaakt: Date.now() - 13 * dag,
     },
     {
       naam: "Marga",
       tekst:
-        "Voor alles wat je gaf, en de rust die je uitstraalde. Rust nu zelf maar zacht, lieve Riet.",
+        "Voor alles wat je gaf, en de rust die je uitstraalde. Rust nu zelf maar zacht, lieve Wim.",
       aangemaakt: Date.now() - 18 * dag,
     },
     {
       naam: "Kees",
       tekst:
-        "Een leven lang zorgen voor anderen, altijd met een glimlach. Dag Riet, je blijft bij ons.",
+        "Een leven lang zorgen voor anderen, altijd met een glimlach. Dag Wim, je blijft bij ons.",
       aangemaakt: Date.now() - 25 * dag,
     },
   ],
