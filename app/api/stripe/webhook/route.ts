@@ -76,7 +76,12 @@ async function buildInvoicePdf({
   page.drawText("AAN", { x: width / 2, y, size: 8, font: fontBold, color: gray });
 
   const vanLines = ["TalkToBenji", "contactmetien@talktobenji.com", "Hässleholm, 28192", "Zweden", "BTW: SE671123042201"];
-  const aanLines: string[] = [customerName, customerEmail];
+  // Naam alleen tonen als 'ie echt afwijkt van de e-mail (bij de Troostplek geven we
+  // geen aparte naam door, dus naam == e-mail → dan niet dubbel tonen).
+  const aanLines: string[] =
+    customerName && customerName.trim() && customerName.trim() !== customerEmail.trim()
+      ? [customerName, customerEmail]
+      : [customerEmail];
   if (customerVatNumber) aanLines.push(`Btw-nummer: ${customerVatNumber}`);
 
   y -= 16;
@@ -272,21 +277,8 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      // Admin-notificatie bij een Troostplek-verkoop.
-      const adminTroost = process.env.ADMIN_NOTIFICATION_EMAIL;
-      if (adminTroost && process.env.RESEND_API_KEY) {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        const bedrag = `€ ${(pi.amount / 100).toFixed(2).replace(".", ",")}`;
-        await resend.emails.send({
-          from: "TalkToBenji <noreply@talktobenji.com>",
-          to: adminTroost,
-          subject: `💐 Troostplek verlengd: ${bedrag} — ${gedenkplekSlug}`,
-          html: `<div style="font-family:system-ui,sans-serif;padding:24px;color:#2d3748;">
-            <p style="font-size:16px;font-weight:700;margin:0 0 8px 0;">Troostplek een jaar verlengd</p>
-            <p style="font-size:14px;margin:0;">Plek: <strong>${gedenkplekSlug}</strong> · ${bedrag} · ${name || "—"} &lt;${email || "—"}&gt;</p>
-          </div>`,
-        }).catch((err: any) => console.error("[Resend] Troostplek admin-notificatie mislukt:", err?.message));
-      }
+      // (Geen admin-notificatie bij een Troostplek-verkoop: overbodig, de betaling
+      //  is al zichtbaar in Stripe.)
 
       return NextResponse.json({ received: true, gedenkplek: true });
     }
