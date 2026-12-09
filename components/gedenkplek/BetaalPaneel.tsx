@@ -214,20 +214,31 @@ function BetaalFormulier({
       /* niet fataal: de betaling gaat door */
     }
 
-    const { error } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        // Lukt een kaart zonder extra verificatie, dan blijven we hier (redirect:
-        // "if_required"). Vraagt de bank wél om bevestiging, dan keert de maker na
-        // de redirect terug op de eigen plek, die dan online staat.
-        return_url: `${window.location.origin}/${plekSlug}`,
-        payment_method_data: { billing_details: { email: mail } },
-      },
-      redirect: "if_required",
-    });
+    try {
+      const { error } = await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          // Lukt een kaart zonder extra verificatie, dan blijven we hier (redirect:
+          // "if_required"). Vraagt de bank wél om bevestiging, dan keert de maker na
+          // de redirect terug op de eigen plek, die dan online staat.
+          return_url: `${window.location.origin}/${plekSlug}`,
+          // iDEAL/Bancontact vereisen een naam. We verzamelen die niet apart
+          // (name: "never" op het Element), dus geven we 'm hier mee — net als de
+          // betaalpagina. Zonder naam gooit Stripe een integration-error (throw),
+          // en dan bleef de knop eeuwig op "Even…" hangen.
+          payment_method_data: { billing_details: { name: mail, email: mail } },
+        },
+        redirect: "if_required",
+      });
 
-    if (error) {
-      setFout(error.message ?? "Er ging iets mis met de betaling.");
+      if (error) {
+        setFout(error.message ?? "Er ging iets mis met de betaling.");
+        setBezig(false);
+        return;
+      }
+    } catch (err) {
+      // Vangnet: welke fout confirmPayment ook gooit, de knop mag nooit blijven draaien.
+      setFout(err instanceof Error ? err.message : "Er ging iets mis met de betaling.");
       setBezig(false);
       return;
     }
