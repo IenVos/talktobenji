@@ -182,6 +182,27 @@ export default function RevenuePage() {
                       <KpiCard label="Totaal" value={fmt(data.totaalAllesTijd)} />
                     </div>
 
+                    {/* TIJDELIJK — ruwe Stripe-betalingen om de telling te controleren */}
+                    {data.debug && (
+                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 overflow-x-auto">
+                        <p className="font-semibold text-amber-800 mb-2 text-sm">DEBUG · ruwe Stripe-betalingen ({data.debug.length})</p>
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="text-amber-700 text-left">
+                              <th className="pr-4 pb-1">Datum</th><th className="pr-4 pb-1">Bruto</th><th className="pr-4 pb-1">Terugbetaald</th><th className="pr-4 pb-1">Netto</th><th className="pr-4 pb-1">Product</th><th className="pr-4 pb-1">Methode</th><th className="pb-1">Naam</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(data.debug as any[]).map((d, i) => (
+                              <tr key={i} className="text-amber-900 border-t border-amber-100">
+                                <td className="pr-4 py-1">{d.datum}</td><td className="pr-4 py-1">{d.bruto}</td><td className="pr-4 py-1">{d.terugbetaald}</td><td className="pr-4 py-1">{d.netto}</td><td className="pr-4 py-1">{d.product}</td><td className="pr-4 py-1">{d.methode}</td><td className="py-1">{d.naam}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
                     {/* Chart + tabel in één kaart */}
                     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
                       {/* Chart */}
