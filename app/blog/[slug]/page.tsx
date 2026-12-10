@@ -9,6 +9,7 @@ import { CtaBlockA, CtaBlockB } from "@/components/blog/CtaBlock";
 import { BenjiTeaserReflectie, BenjiTeaserNacht, BenjiTeaserLanding, BenjiTeaserHerinnering, BenjiTeaserEmotie, BenjiTeaserCheckin, BenjiTeaserMemories, BenjiTeaserCustom } from "@/components/blog/BenjiTeaser";
 import { ErZijnBlock } from "@/components/blog/ErZijnBlock";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TroostplekBalk } from "@/components/TroostplekBalk";
 
 export const revalidate = 60;
 
@@ -622,6 +623,9 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       </div>
 
       <SiteFooter variant="dark" />
+      {(post.pillarSlug === "verlies-van-een-huisdier" || post.pillarSlug === "rouw-en-verdriet") && (
+        <TroostplekBalk />
+      )}
     </div>
   );
 }
