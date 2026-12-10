@@ -748,6 +748,38 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Troostplek band (online gedenkplek) */}
+      <section className="bg-gradient-to-b from-[#faf7f2] to-[#eef1f5] border-t border-stone-200">
+        <div className="max-w-3xl mx-auto px-6 py-14 sm:py-16 text-center">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#6aa9d6] mb-2">
+            Online gedenkplek
+          </p>
+          <h2
+            style={{ fontFamily: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif' }}
+            className="text-2xl sm:text-3xl text-stone-800 mb-3"
+          >
+            Maak een Troostplek
+          </h2>
+          <p className="text-stone-500 text-[15px] leading-relaxed max-w-md mx-auto mb-8 [text-wrap:balance]">
+            Een warme, deelbare plek online om foto&apos;s en herinneringen te bewaren, en waar familie en vrienden een lief woord kunnen achterlaten.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href="/gedenkplek"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-xl bg-[#6aa9d6] text-white font-semibold text-sm shadow-sm transition hover:bg-[#5a97c4]"
+            >
+              Voor een huisdier
+            </Link>
+            <Link
+              href="/gedenkplek-voor-een-dierbare"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-xl border border-[#6aa9d6] bg-white text-[#6aa9d6] font-semibold text-sm transition hover:bg-[#f2f8fc]"
+            >
+              Voor een dierbare
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <SiteFooter />
       <HouvasteKnop />
     </div>
