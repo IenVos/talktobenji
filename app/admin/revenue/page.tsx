@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { useAdminQuery } from "../AdminAuthContext";
-import { api } from "@/convex/_generated/api";
+import { useState, useEffect } from "react";
+import { useAdminAuth } from "../AdminAuthContext";
 import { Clock } from "lucide-react";
 
 const PRODUCT_COLORS = ["#6d84a8", "#818cf8", "#34d399", "#fb923c", "#f472b6"];
 
 type Product = { slug: string; name: string; subscriptionType: string; priceInCents: number };
 type Maand = { maand: string; label: string; aankopen: number; omzet: number; perProduct: Record<string, number> };
+type CatalogusItem = { slug: string; name: string; volledigeNaam: string; prijs: number; prijsLabel: string };
 
 function fmt(n: number) {
   return `€\u00a0${n.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -117,7 +117,21 @@ type Tab = "aankopen" | "abonnementen";
 
 export default function RevenuePage() {
   const [tab, setTab] = useState<Tab>("aankopen");
-  const data = useAdminQuery(api.siteAnalytics.getRevenueOverview, {});
+  const { adminToken } = useAdminAuth();
+  const [data, setData] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!adminToken) return;
+    let cancelled = false;
+    setData(null);
+    setError(null);
+    fetch("/api/admin/stripe-omzet", { headers: { Authorization: adminToken } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("fout"))))
+      .then((j) => { if (!cancelled) setData(j); })
+      .catch(() => { if (!cancelled) setError("Kon de Stripe-omzet niet laden."); });
+    return () => { cancelled = true; };
+  }, [adminToken]);
 
   return (
     <div className="max-w-5xl space-y-5">
@@ -125,7 +139,7 @@ export default function RevenuePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-gray-900">Omzet & verkopen</h1>
-          <p className="text-sm text-gray-400 mt-0.5">Eenmalige aankopen vanaf maart 2026</p>
+          <p className="text-sm text-gray-400 mt-0.5">Live uit Stripe · alle geslaagde betalingen vanaf maart 2026</p>
         </div>
         <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
           {([
@@ -147,7 +161,9 @@ export default function RevenuePage() {
 
       {tab === "aankopen" && (
         <>
-          {!data ? (
+          {error ? (
+            <p className="text-sm text-red-500">{error}</p>
+          ) : !data ? (
             <p className="text-sm text-gray-400">Laden…</p>
           ) : (
             <>
@@ -221,6 +237,30 @@ export default function RevenuePage() {
                         </table>
                       </div>
                     </div>
+
+                    {/* Producten die te koop staan (live uit de Stripe-checkout-catalogus) */}
+                    {data.catalogus && data.catalogus.length > 0 && (
+                      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                        <div className="px-6 pt-5 pb-3">
+                          <p className="text-sm font-semibold text-gray-800">Producten die te koop staan</p>
+                          <p className="text-xs text-gray-400 mt-0.5">Live uit de checkout-catalogus</p>
+                        </div>
+                        <div className="border-t border-gray-100 divide-y divide-gray-50">
+                          {(data.catalogus as CatalogusItem[]).map((c) => (
+                            <div key={c.slug} className="flex items-center justify-between px-6 py-3">
+                              <div>
+                                <p className="text-sm font-medium text-gray-800">{c.volledigeNaam}</p>
+                                {c.name !== c.volledigeNaam && <p className="text-xs text-gray-400">{c.name}</p>}
+                              </div>
+                              <div className="text-right">
+                                <p className="text-sm font-semibold text-gray-900 tabular-nums">{fmt(c.prijs)}</p>
+                                <p className="text-xs text-gray-400">{c.prijsLabel}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </>
                 );
               })()}
