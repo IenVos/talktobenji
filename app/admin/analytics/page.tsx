@@ -325,10 +325,20 @@ function TrackingToggle() {
 function IpExclusionList({ myIp, excludedIps, onAdd, onRemove }: {
   myIp: string | null;
   excludedIps: any[];
-  onAdd: (ip: string) => void;
+  onAdd: (ip: string, label?: string) => void;
   onRemove: (id: any) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [nieuwIp, setNieuwIp] = useState("");
+  // Basale IP-check (IPv4 of IPv6), zodat je niet per ongeluk een typefout uitsluit.
+  const ipGeldig = /^(\d{1,3}\.){3}\d{1,3}$/.test(nieuwIp.trim()) || /^[0-9a-fA-F:]+:[0-9a-fA-F:]+$/.test(nieuwIp.trim());
+  const voegToe = () => {
+    const ip = nieuwIp.trim();
+    if (!ipGeldig) return;
+    if (excludedIps.some((e) => e.ip === ip)) { setNieuwIp(""); return; }
+    onAdd(ip, "Handmatig toegevoegd");
+    setNieuwIp("");
+  };
   return (
     <div>
       <button
@@ -340,6 +350,24 @@ function IpExclusionList({ myIp, excludedIps, onAdd, onRemove }: {
       </button>
       {open && (
         <div className="mt-3 space-y-2">
+          {/* Handmatig een IP uitsluiten, bv. een bot/monitor of een eerder eigen IP. */}
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={nieuwIp}
+              onChange={(e) => setNieuwIp(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") voegToe(); }}
+              placeholder="IP-adres handmatig toevoegen"
+              className="flex-1 font-mono text-xs rounded-lg border border-primary-200 px-3 py-2 focus:outline-none focus:border-primary-400"
+            />
+            <button
+              onClick={voegToe}
+              disabled={!ipGeldig}
+              className="flex items-center gap-1 text-xs rounded-lg px-3 py-2 bg-primary-600 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary-700"
+            >
+              <Plus size={12} /> Toevoegen
+            </button>
+          </div>
           {myIp && (
             <div className="flex items-center justify-between bg-primary-50 rounded-lg px-3 py-2 text-xs">
               <span className="text-primary-600">Huidig IP: <span className="font-mono font-semibold text-primary-800">{myIp}</span></span>
@@ -2070,7 +2098,7 @@ export default function AdminAnalytics() {
           <IpExclusionList
             myIp={myIp}
             excludedIps={excludedIps ?? []}
-            onAdd={(ip) => addExcludedIp({ ip, label: "Mijn IP" }).catch(() => {})}
+            onAdd={(ip, label) => addExcludedIp({ ip, label: label ?? "Mijn IP" }).catch(() => {})}
             onRemove={(id) => removeExcludedIp({ id }).catch(() => {})}
           />
         </div>
