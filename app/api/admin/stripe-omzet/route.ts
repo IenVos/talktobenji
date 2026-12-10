@@ -61,18 +61,37 @@ export async function GET(req: NextRequest) {
 
   type Sale = { ts: number; amount: number; slug: string; name: string };
   const sales: Sale[] = [];
+  const debug: any[] = [];
   let hasMore = true;
   let startingAfter: string | undefined;
   while (hasMore) {
     const list = await stripe.paymentIntents.list({
       limit: 100,
       created: { gte: createdGte },
+      expand: ["data.latest_charge"],
       ...(startingAfter && { starting_after: startingAfter }),
     });
     for (const pi of list.data) {
       if (pi.status !== "succeeded") continue;
+      // Terugbetalingen eraf: de PI-status blijft "succeeded", maar geld dat is
+      // terugbetaald is geen omzet. Volledig terugbetaald = helemaal niet meetellen.
+      const charge = (pi.latest_charge && typeof pi.latest_charge !== "string")
+        ? (pi.latest_charge as Stripe.Charge)
+        : null;
+      const refunded = charge?.amount_refunded ?? 0;
+      const netAmount = (pi.amount - refunded) / 100;
       const prod = matchProduct(pi.metadata);
-      sales.push({ ts: pi.created * 1000, amount: pi.amount / 100, slug: prod.slug, name: prod.name });
+      debug.push({
+        datum: new Date(pi.created * 1000).toLocaleDateString("nl-NL"),
+        bruto: pi.amount / 100,
+        terugbetaald: refunded / 100,
+        netto: netAmount,
+        product: prod.name,
+        methode: charge?.payment_method_details?.type ?? "?",
+        naam: charge?.billing_details?.name ?? pi.metadata.naam ?? "",
+      });
+      if (netAmount <= 0) continue; // volledig terugbetaald
+      sales.push({ ts: pi.created * 1000, amount: netAmount, slug: prod.slug, name: prod.name });
     }
     hasMore = list.has_more;
     startingAfter = list.data.length > 0 ? list.data[list.data.length - 1].id : undefined;
@@ -137,6 +156,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     bron: "stripe",
+    debug,
     products,
     maanden,
     catalogus,
