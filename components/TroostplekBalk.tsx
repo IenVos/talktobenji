@@ -6,29 +6,58 @@ import { useEffect, useState } from "react";
 const KEY = "ttb_troostplek_balk_weg";
 
 // Smalle, vaste balk onderaan het scherm met de Troostplek-ingangen.
-// Blijft in beeld tijdens scrollen. Wegklikken wordt onthouden (localStorage),
-// zodat de balk daarna niet meer terugkomt. Inhoud staat gecentreerd; op kleine
-// schermen staat "Maak een Troostplek" netjes boven de knoppen.
+// Blijft in beeld tijdens scrollen. Wegklikken laat de balk niet verdwijnen, maar
+// krimpt 'm tot een klein, onopvallend hartje-knopje rechtsonder ("Troostplek").
+// Zo nagt de volle balk niet meer, maar kan iemand die 'm wegklikte er alsnog bij.
+// De keuze wordt onthouden in localStorage.
 export function TroostplekBalk() {
-  const [zichtbaar, setZichtbaar] = useState(false);
+  // "laden" tot localStorage gelezen is (voorkomt flikker), daarna "balk" of "pil".
+  const [modus, setModus] = useState<"laden" | "balk" | "pil">("laden");
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(KEY) !== "1") setZichtbaar(true);
+      setModus(localStorage.getItem(KEY) === "1" ? "pil" : "balk");
     } catch {
-      setZichtbaar(true);
+      setModus("balk");
     }
   }, []);
 
-  if (!zichtbaar) return null;
+  if (modus === "laden") return null;
 
-  const sluit = () => {
+  // Wegklikken: balk → klein knopje (onthouden).
+  const naarPil = () => {
     try {
       localStorage.setItem(KEY, "1");
     } catch {}
-    setZichtbaar(false);
+    setModus("pil");
   };
 
+  // Heropenen vanuit het knopje: terug naar de volle balk (en weer "actief").
+  const naarBalk = () => {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {}
+    setModus("balk");
+  };
+
+  // ── Klein heropen-knopje nadat de balk is weggeklikt ──
+  if (modus === "pil") {
+    return (
+      <button
+        type="button"
+        onClick={naarBalk}
+        aria-label="Troostplek openen"
+        className="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 rounded-full border border-stone-300 bg-[#faf7f2] px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-[0_3px_14px_rgba(0,0,0,0.14)] transition hover:bg-white"
+      >
+        <svg viewBox="0 0 20 20" fill="#6aa9d6" className="h-4 w-4">
+          <path d="M10 18l-1.45-1.32C3.4 12.36 0 9.28 0 5.5 0 2.42 2.42 0 5.5 0 7.24 0 8.91.81 10 2.09 11.09.81 12.76 0 14.5 0 17.58 0 20 2.42 20 5.5c0 3.78-3.4 6.86-8.55 11.18L10 18z" />
+        </svg>
+        Troostplek
+      </button>
+    );
+  }
+
+  // ── Volle balk ──
   return (
     <>
       {/* Spacer zodat de vaste balk de footer niet bedekt */}
@@ -58,7 +87,7 @@ export function TroostplekBalk() {
 
           <button
             type="button"
-            onClick={sluit}
+            onClick={naarPil}
             aria-label="Balk sluiten"
             className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-200 hover:text-stone-600 sm:right-3 sm:top-1/2 sm:-translate-y-1/2"
           >
