@@ -48,7 +48,7 @@ type LineConfig = {
 };
 
 type DailyView = { date: string; views: number; unique: number };
-type DailyConversion = { date: string; freeAccounts: number; paid: number; nietAlleen: number };
+type DailyConversion = { date: string; freeAccounts: number; paid: number; nietAlleen: number; troostplek: number };
 type TopPage = { path: string; count: number };
 
 // ---------------------------------------------------------------------------
@@ -744,13 +744,14 @@ export default function AdminAnalytics() {
   const [freeActive, setFreeActive] = useState(true);
   const [paidActive, setPaidActive] = useState(true);
   const [naActive, setNaActive] = useState(true);
+  const [troostplekActive, setTroostplekActive] = useState(true);
 
-  // Bereken totale conversies — alleen echte aankopen (betaald + Niet Alleen).
+  // Bereken totale conversies — alleen echte aankopen (betaald + Niet Alleen + Troostplek).
   // Gratis accounts zijn aanmeldingen/leads, geen conversie, en tellen hier niet mee.
   const totalConversions = useMemo(() => {
     if (!stats) return 0;
     return stats.dailyConversions.reduce(
-      (sum: number, d: DailyConversion) => sum + d.paid + d.nietAlleen,
+      (sum: number, d: DailyConversion) => sum + d.paid + d.nietAlleen + (d.troostplek ?? 0),
       0
     );
   }, [stats]);
@@ -805,8 +806,17 @@ export default function AdminAnalytics() {
           value: d.nietAlleen,
         })),
       },
+      {
+        label: "Troostplek",
+        color: "#9a74a8",
+        active: troostplekActive,
+        data: stats.dailyConversions.map((d: DailyConversion) => ({
+          date: d.date,
+          value: d.troostplek ?? 0,
+        })),
+      },
     ];
-  }, [stats, freeActive, paidActive, naActive]);
+  }, [stats, freeActive, paidActive, naActive, troostplekActive]);
 
   function toggleVisitLine(label: string) {
     if (label === "Bezoeken") setViewsActive((v) => !v);
@@ -817,6 +827,7 @@ export default function AdminAnalytics() {
     if (label === "Gratis accounts") setFreeActive((v) => !v);
     if (label === "Betaald abo") setPaidActive((v) => !v);
     if (label === "Niet Alleen") setNaActive((v) => !v);
+    if (label === "Troostplek") setTroostplekActive((v) => !v);
   }
 
   // Donut-grafiek berekening

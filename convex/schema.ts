@@ -1625,6 +1625,7 @@ export default defineSchema({
     zichtbaarheid: v.union(v.literal("link"), v.literal("openbaar")),
     betaald: v.boolean(),                               // Milestone 2
     betaaldTot: v.optional(v.number()),                 // M2 jaarmodel: vervaldatum (ms). Leeg = nog nooit betaald.
+    betaaldOp: v.optional(v.number()),                  // Datum eerste betaling (ms) — voor conversie-telling. Leeg bij plekken van vóór deze meting (val terug op `aangemaakt`).
     online: v.optional(v.boolean()),                    // "betalen om te delen": publiek zichtbaar/deelbaar? Leeg = plek van vóór het deel-slot (blijft zichtbaar).
     hartjes: v.number(),                                // teller losgelaten hartjes
     aangemaakt: v.number(),

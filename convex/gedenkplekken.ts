@@ -431,7 +431,8 @@ export const verlengBetaling = mutation({
     const basis = plek.betaaldTot && plek.betaaldTot > nu ? plek.betaaldTot : nu;
     const betaaldTot = basis + periode;
     // Betaald = online: vanaf nu is de plek publiek zichtbaar en deelbaar.
-    await ctx.db.patch(plek._id, { betaald: true, betaaldTot, online: true });
+    // betaaldOp = datum van de EERSTE betaling (blijft staan bij verlengingen) — voor de conversie-telling in analytics.
+    await ctx.db.patch(plek._id, { betaald: true, betaaldTot, online: true, betaaldOp: plek.betaaldOp ?? nu });
     return { ok: true, betaaldTot, makerEmail: plek.makerEmail ?? null, naam: plek.naam };
   },
 });

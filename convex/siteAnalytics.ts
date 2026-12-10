@@ -837,11 +837,12 @@ export const getStats = query({
     };
 
     // -- Dagelijkse conversies (userSubscriptions + nietAlleenProfiles) --
-    const [allSubs, excludedEmails, allNAProfiles, giftCodes] = await Promise.all([
+    const [allSubs, excludedEmails, allNAProfiles, giftCodes, allGedenkplekken] = await Promise.all([
       ctx.db.query("userSubscriptions").collect(),
       ctx.db.query("analyticsExcludedEmails").collect(),
       ctx.db.query("nietAlleenProfiles").collect(),
       ctx.db.query("giftCodes").collect(),
+      ctx.db.query("gedenkplekken").collect(),
     ]);
     const excludedEmailSet = new Set(excludedEmails.map((e) => e.email.toLowerCase()));
     // Een verzilverde cadeaubon is geen nieuwe conversie: het profiel van de ontvanger
@@ -868,14 +869,24 @@ export const getStats = query({
     // Dedupliceer: emails die al via naInRange geteld worden, niet nogmaals als paid tellen
     const naEmails = new Set(naInRange.map((p) => p.email.toLowerCase()));
 
+    // Troostplek (gedenkplek) aankopen: betaalde plekken, geteld op hun betaaldatum
+    // (betaaldOp; valt terug op `aangemaakt` voor plekken van vóór dit veld).
+    const troostplekInRange = allGedenkplekken.filter((g) => {
+      if (!g.betaald) return false;
+      const betaalMoment = g.betaaldOp ?? g.aangemaakt;
+      if (betaalMoment < args.from || betaalMoment > args.to) return false;
+      if (g.makerEmail && excludedEmailSet.has(g.makerEmail.toLowerCase())) return false;
+      return true;
+    });
+
     const convMap: Record<
       string,
-      { freeAccounts: number; paid: number; nietAlleen: number }
+      { freeAccounts: number; paid: number; nietAlleen: number; troostplek: number }
     > = {};
     for (const sub of subsInRange) {
       const date = new Date(sub.startedAt).toISOString().slice(0, 10);
       if (!convMap[date])
-        convMap[date] = { freeAccounts: 0, paid: 0, nietAlleen: 0 };
+        convMap[date] = { freeAccounts: 0, paid: 0, nietAlleen: 0, troostplek: 0 };
       if (sub.subscriptionType === "free") {
         convMap[date].freeAccounts++;
       } else if (
@@ -892,8 +903,17 @@ export const getStats = query({
     for (const na of naInRange) {
       const date = new Date(na.createdAt).toISOString().slice(0, 10);
       if (!convMap[date])
-        convMap[date] = { freeAccounts: 0, paid: 0, nietAlleen: 0 };
+        convMap[date] = { freeAccounts: 0, paid: 0, nietAlleen: 0, troostplek: 0 };
       convMap[date].nietAlleen++;
+    }
+
+    // Troostplek-conversies op betaaldatum
+    for (const g of troostplekInRange) {
+      const betaalMoment = g.betaaldOp ?? g.aangemaakt;
+      const date = new Date(betaalMoment).toISOString().slice(0, 10);
+      if (!convMap[date])
+        convMap[date] = { freeAccounts: 0, paid: 0, nietAlleen: 0, troostplek: 0 };
+      convMap[date].troostplek++;
     }
 
     const dailyConversions = Object.entries(convMap)
@@ -957,7 +977,7 @@ export const getStats = query({
         (s.subscriptionType === "uitgebreid" ||
           s.subscriptionType === "alles_in_1") &&
         (!s.email || !naEmails.has(s.email.toLowerCase()))
-      ).length + naInRange.length;
+      ).length + naInRange.length + troostplekInRange.length;
     const conversieRatio = allSessionIds.size > 0 ? Math.round((geteldConversies / allSessionIds.size) * 1000) / 10 : 0;
     // Debug: alle unieke subscription types die voorkomen
     const allSubTypes = [...new Set(subsInRange.map((s) => s.subscriptionType))];
