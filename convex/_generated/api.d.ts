@@ -28,6 +28,7 @@ import type * as blokPaginasSeed from "../blokPaginasSeed.js";
 import type * as blokPaginasVerliestypeSeed from "../blokPaginasVerliestypeSeed.js";
 import type * as blokPaginasZazVerliestypeSeed from "../blokPaginasZazVerliestypeSeed.js";
 import type * as booking from "../booking.js";
+import type * as botDetection from "../botDetection.js";
 import type * as broadcasts from "../broadcasts.js";
 import type * as chat from "../chat.js";
 import type * as chatCrypto from "../chatCrypto.js";
@@ -137,6 +138,7 @@ declare const fullApi: ApiFromModules<{
   blokPaginasVerliestypeSeed: typeof blokPaginasVerliestypeSeed;
   blokPaginasZazVerliestypeSeed: typeof blokPaginasZazVerliestypeSeed;
   booking: typeof booking;
+  botDetection: typeof botDetection;
   broadcasts: typeof broadcasts;
   chat: typeof chat;
   chatCrypto: typeof chatCrypto;

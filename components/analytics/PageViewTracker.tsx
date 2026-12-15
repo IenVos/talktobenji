@@ -82,6 +82,7 @@ export function PageViewTracker() {
       os: osRef.current,
       ip: ipRef.current,
       referrer: document.referrer || undefined,
+      userAgent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
     }).catch(() => {
       // Negeer fouten – analytics mogen de app nooit breken
     });

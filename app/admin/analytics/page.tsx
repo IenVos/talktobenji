@@ -662,6 +662,7 @@ export default function AdminAnalytics() {
   const verliesTypeStats = useAdminQuery(api.siteAnalytics.getVerliesTypeStats, { from, to });
   const featureStats = useAdminQuery(api.siteAnalytics.getFeatureStats, { from, to });
   const funnelStats = useAdminQuery(api.siteAnalytics.getFunnelStats, { from, to });
+  const botStats = useAdminQuery(api.siteAnalytics.getBotStats, { from, to });
   const ehStats = useAdminQuery(api.siteAnalytics.getEhFunnelStats, { from, to });
   const adsStats = useAdminQuery(api.evenHouvastOpvolg.advertentieOverzicht, { from, to });
   const allGoals = useAdminQuery(api.siteAnalytics.listGoalsWithOwner, {});
@@ -1736,6 +1737,73 @@ export default function AdminAnalytics() {
                     })}
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Crawlers / bots — hoeveel geautomatiseerd verkeer er langskwam.
+          Deze bezoeken tellen NIET mee in de cijfers hierboven (die zijn schoon),
+          maar blijven hier zichtbaar zodat je ziet hoe hard je wordt bestookt. */}
+      {botStats && (
+        <div className="bg-white rounded-2xl border border-primary-100 p-6 mt-6">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-base font-semibold text-primary-900">Crawlers / bots</span>
+            <span className="text-xs text-primary-400 font-normal">geautomatiseerd verkeer · geselecteerde periode</span>
+          </div>
+          <p className="text-xs text-primary-500 mb-5">
+            Deze bezoeken zijn eruit gefilterd en tellen niet mee in je echte
+            bezoekcijfers. Hier zie je wél hoeveel het er zijn.
+          </p>
+          <div className="grid grid-cols-3 gap-4 mb-5">
+            <div className="bg-primary-50 rounded-xl p-4">
+              <p className="text-2xl font-bold text-primary-900">{botStats.totaalBotBezoeken}</p>
+              <p className="text-xs text-primary-500">bot-bezoeken</p>
+            </div>
+            <div className="bg-primary-50 rounded-xl p-4">
+              <p className="text-2xl font-bold text-primary-900">{botStats.aandeelProcent}%</p>
+              <p className="text-xs text-primary-500">van al het verkeer</p>
+            </div>
+            <div className="bg-primary-50 rounded-xl p-4">
+              <p className="text-2xl font-bold text-primary-900">{botStats.topIps.length}</p>
+              <p className="text-xs text-primary-500">verschillende bot-IP&apos;s</p>
+            </div>
+          </div>
+          {botStats.totaalBotBezoeken === 0 ? (
+            <p className="text-sm text-primary-400 py-2">Geen bot-verkeer gedetecteerd in deze periode.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-2">Welke bots (user-agent)</p>
+                <div className="space-y-1">
+                  {botStats.topUserAgents.map((u: { key: string; count: number }) => (
+                    <div key={u.key} className="flex items-center justify-between gap-3 text-sm">
+                      <span className="truncate text-primary-700" title={u.key}>{u.key}</span>
+                      <span className="text-primary-500 flex-shrink-0">{u.count}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-2 mt-5">Drukste bot-IP&apos;s</p>
+                <div className="space-y-1">
+                  {botStats.topIps.map((u: { key: string; count: number }) => (
+                    <div key={u.key} className="flex items-center justify-between gap-3 text-sm">
+                      <span className="truncate text-primary-700">{u.key}</span>
+                      <span className="text-primary-500 flex-shrink-0">{u.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-2">Per dag</p>
+                <div className="space-y-1">
+                  {botStats.perDag.map((d: { date: string; count: number }) => (
+                    <div key={d.date} className="flex items-center justify-between gap-3 text-sm">
+                      <span className="text-primary-700">{d.date}</span>
+                      <span className="text-primary-500 flex-shrink-0">{d.count}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}

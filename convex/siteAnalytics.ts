@@ -5,6 +5,7 @@ import { v } from "convex/values";
 import { mutation, query, internalQuery, internalMutation } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { checkAdmin } from "./adminAuth";
+import { isBotUserAgent } from "./botDetection";
 
 /** Sla een paginabezoek op (publiek, geen auth vereist). */
 export const trackPageView = mutation({
@@ -15,6 +16,7 @@ export const trackPageView = mutation({
     os: v.optional(v.string()),
     ip: v.optional(v.string()),
     referrer: v.optional(v.string()),
+    userAgent: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     // Skip admin- en API-paden
@@ -28,6 +30,9 @@ export const trackPageView = mutation({
         .collect();
       if (excluded.some((e) => e.ip === args.ip)) return null;
     }
+    // Bekende bot/crawler op basis van user-agent → meteen labelen (niet weggooien:
+    // telt niet mee als echte bezoeker, maar blijft zichtbaar in het bot-paneel).
+    const bot = isBotUserAgent(args.userAgent);
     return await ctx.db.insert("pageViews", {
       path: args.path,
       sessionId: args.sessionId,
@@ -36,6 +41,8 @@ export const trackPageView = mutation({
       os: args.os,
       ip: args.ip,
       referrer: args.referrer,
+      userAgent: args.userAgent,
+      isBot: bot ? true : undefined,
     });
   },
 });
@@ -172,6 +179,228 @@ export const _verwijder404Bezoeken = internalMutation({
       verwijderd: args.dryRun ? 0 : teVerwijderen,
       zouVerwijderen: teVerwijderen,
       paden,
+    };
+  },
+});
+
+/**
+ * ACHTERAF BOTS LABELEN (crawler-opschoning).
+ *
+ * Labelt bestaande paginabezoeken als bot zonder ze te verwijderen (isBot = true),
+ * zodat ze uit de echte bezoekcijfers (getStats) verdwijnen maar zichtbaar blijven
+ * in het "Crawlers / bots"-paneel (getBotStats). Volledig omkeerbaar via ontlabelBots.
+ *
+ * Twee signalen:
+ *  1. User-agent → bekende bot (voor bezoeken waar een UA bij zit, dus vooral nieuw verkeer).
+ *  2. Gedrag → het crawler-patroon: veel losse 1-pagina-sessies vanaf één IP, die samen
+ *     veel verschillende pagina's raken, zonder verblijftijd, zonder klikken en zonder
+ *     social-referrer. Dit spaart bewust: één mens die veel pagina's leest (= één sessie,
+ *     niet veel sessies) en echte Instagram/Facebook-bezoekers (die juist wél een
+ *     social-referrer of verblijftijd hebben).
+ *
+ * Draai ALTIJD eerst met dryRun om te zien wat er gelabeld zou worden:
+ *   npx convex run siteAnalytics:classificeerBots '{"dryRun": true}'
+ * Standaard kijkt 'ie vanaf 28 nov 2026. Pas aan met "since" (ms) of "sinceDays".
+ */
+export const classificeerBots = internalMutation({
+  args: {
+    dryRun: v.optional(v.boolean()),
+    since: v.optional(v.number()),
+    sinceDays: v.optional(v.number()),
+    // Drempel: vanaf hoeveel losse sessies / verschillende pagina's per IP = crawler.
+    drempel: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const DREMPEL = args.drempel ?? 15;
+    const since =
+      args.since ??
+      (args.sinceDays !== undefined
+        ? Date.now() - args.sinceDays * 24 * 60 * 60 * 1000
+        : Date.parse("2026-11-28T00:00:00+01:00"));
+
+    const [views, buttonClicks, excludedIps] = await Promise.all([
+      ctx.db
+        .query("pageViews")
+        .withIndex("by_timestamp", (q) => q.gte("timestamp", since))
+        .collect(),
+      ctx.db
+        .query("buttonClicks")
+        .withIndex("by_timestamp", (q) => q.gte("timestamp", since))
+        .collect(),
+      ctx.db.query("analyticsExcludedIps").collect(),
+    ]);
+    const excludedSet = new Set(excludedIps.map((e) => e.ip));
+    const klikSessies = new Set(buttonClicks.map((c) => c.sessionId));
+
+    // Views die al bot zijn of uitgesloten IP: overslaan.
+    const kandidaten = views.filter(
+      (v) => !v.isBot && (!v.ip || !excludedSet.has(v.ip))
+    );
+
+    const teLabelen = new Set<string>(); // _id's
+    let uaBots = 0;
+
+    // 1) User-agent-signaal
+    for (const v of kandidaten) {
+      if (isBotUserAgent(v.userAgent)) {
+        teLabelen.add(v._id);
+        uaBots++;
+      }
+    }
+
+    // 2) Gedrags-signaal, gegroepeerd per IP
+    const perIp: Record<string, typeof kandidaten> = {};
+    for (const v of kandidaten) {
+      if (!v.ip) continue; // zonder IP niet te groeperen → laten staan (= mens)
+      (perIp[v.ip] ??= []).push(v);
+    }
+
+    const gedragsRapport: Array<{
+      ip: string;
+      sessies: number;
+      verschillendePaginas: number;
+      bezoeken: number;
+      voorbeeldReferrer?: string;
+      voorbeeldUserAgent?: string;
+      van: string;
+      tot: string;
+    }> = [];
+
+    for (const [ip, ipViews] of Object.entries(perIp)) {
+      const sessieMap: Record<string, typeof ipViews> = {};
+      for (const v of ipViews) (sessieMap[v.sessionId] ??= []).push(v);
+      const sessies = Object.keys(sessieMap).length;
+      const verschillendePaginas = new Set(ipViews.map((v) => v.path)).size;
+      const eenPaginaSessies = Object.values(sessieMap).filter(
+        (s) => s.length === 1
+      ).length;
+
+      // Tekenen van een échte bezoeker → dan NIET als bot bestempelen.
+      const heeftVerblijftijd = ipViews.some(
+        (v) => (v.duration ?? 0) > 0
+      );
+      const heeftKlik = Object.keys(sessieMap).some((sid) =>
+        klikSessies.has(sid)
+      );
+      const heeftSocialReferrer = ipViews.some((v) =>
+        /facebook|instagram|fb\.|t\.co|google|bing/i.test(v.referrer ?? "")
+      );
+      const menselijkSignaal =
+        heeftVerblijftijd || heeftKlik || heeftSocialReferrer;
+
+      const crawlerPatroon =
+        sessies >= DREMPEL &&
+        verschillendePaginas >= DREMPEL &&
+        eenPaginaSessies / sessies >= 0.9 &&
+        !menselijkSignaal;
+
+      if (crawlerPatroon) {
+        for (const v of ipViews) teLabelen.add(v._id);
+        const tijden = ipViews.map((v) => v.timestamp).sort((a, b) => a - b);
+        gedragsRapport.push({
+          ip,
+          sessies,
+          verschillendePaginas,
+          bezoeken: ipViews.length,
+          voorbeeldReferrer: ipViews.find((v) => v.referrer)?.referrer,
+          voorbeeldUserAgent: ipViews.find((v) => v.userAgent)?.userAgent,
+          van: new Date(tijden[0]).toISOString(),
+          tot: new Date(tijden[tijden.length - 1]).toISOString(),
+        });
+      }
+    }
+
+    if (!args.dryRun) {
+      for (const id of teLabelen) {
+        await ctx.db.patch(id as any, { isBot: true });
+      }
+    }
+
+    gedragsRapport.sort((a, b) => b.bezoeken - a.bezoeken);
+    return {
+      dryRun: !!args.dryRun,
+      vanaf: new Date(since).toISOString(),
+      drempel: DREMPEL,
+      bekekenBezoeken: kandidaten.length,
+      teLabelenBezoeken: teLabelen.size,
+      viaUserAgent: uaBots,
+      viaGedrag: teLabelen.size - uaBots,
+      gelabeld: args.dryRun ? 0 : teLabelen.size,
+      gedragsIps: gedragsRapport,
+    };
+  },
+});
+
+/** Maak een eerdere bot-labeling ongedaan (zet isBot terug op leeg) in een periode.
+ *  Vangnet voor als classificeerBots te streng bleek.
+ *   npx convex run siteAnalytics:ontlabelBots '{"since": 0}' */
+export const ontlabelBots = internalMutation({
+  args: { since: v.optional(v.number()), until: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const since = args.since ?? 0;
+    const until = args.until ?? Date.now();
+    const views = await ctx.db
+      .query("pageViews")
+      .withIndex("by_timestamp", (q) =>
+        q.gte("timestamp", since).lte("timestamp", until)
+      )
+      .collect();
+    let terug = 0;
+    for (const v of views) {
+      if (v.isBot) {
+        await ctx.db.patch(v._id, { isBot: undefined });
+        terug++;
+      }
+    }
+    return { ontlabeld: terug };
+  },
+});
+
+/** Statistieken over het bot-/crawler-verkeer (admin only) — voedt het
+ *  "Crawlers / bots"-paneel zodat je ziet hoe hard je bestookt wordt. */
+export const getBotStats = query({
+  args: { adminToken: v.string(), from: v.number(), to: v.number() },
+  handler: async (ctx, args) => {
+    await checkAdmin(ctx, args.adminToken);
+    const views = await ctx.db
+      .query("pageViews")
+      .withIndex("by_timestamp", (q) =>
+        q.gte("timestamp", args.from).lte("timestamp", args.to)
+      )
+      .collect();
+    const botViews = views.filter((v) => v.isBot);
+
+    const dayMap: Record<string, number> = {};
+    const pathMap: Record<string, number> = {};
+    const ipMap: Record<string, number> = {};
+    const uaMap: Record<string, number> = {};
+    for (const v of botViews) {
+      const date = new Date(v.timestamp).toISOString().slice(0, 10);
+      dayMap[date] = (dayMap[date] ?? 0) + 1;
+      pathMap[v.path] = (pathMap[v.path] ?? 0) + 1;
+      if (v.ip) ipMap[v.ip] = (ipMap[v.ip] ?? 0) + 1;
+      const ua = (v.userAgent ?? "onbekend").slice(0, 80);
+      uaMap[ua] = (uaMap[ua] ?? 0) + 1;
+    }
+    const top = (m: Record<string, number>, n = 10) =>
+      Object.entries(m)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, n)
+        .map(([key, count]) => ({ key, count }));
+
+    return {
+      totaalBotBezoeken: botViews.length,
+      totaalAlleBezoeken: views.length,
+      aandeelProcent:
+        views.length > 0
+          ? Math.round((botViews.length / views.length) * 100)
+          : 0,
+      perDag: Object.entries(dayMap)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, count]) => ({ date, count })),
+      topPaginas: top(pathMap),
+      topIps: top(ipMap),
+      topUserAgents: top(uaMap),
     };
   },
 });
@@ -738,7 +967,12 @@ export const getStats = query({
       ctx.db.query("analyticsExcludedIps").collect(),
     ]);
     const excludedSet = new Set(excludedIps.map((e) => e.ip));
-    const allViews = rawViews.filter((v) => !v.ip || !excludedSet.has(v.ip));
+    // Filter uitgesloten IP's én als bot gelabelde bezoeken (crawlers/scrapers).
+    // Bots blijven in de database staan voor het "Crawlers / bots"-paneel (getBotStats),
+    // maar tellen hier niet mee als echte bezoeker.
+    const allViews = rawViews.filter(
+      (v) => (!v.ip || !excludedSet.has(v.ip)) && !v.isBot
+    );
 
     // -- Dagelijkse bezoeken --
     const dayMap: Record<string, { sessions: Set<string>; count: number }> = {};

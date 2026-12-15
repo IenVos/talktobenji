@@ -612,6 +612,12 @@ export default defineSchema({
     duration: v.optional(v.number()),
     ip: v.optional(v.string()),
     referrer: v.optional(v.string()),
+    userAgent: v.optional(v.string()), // ruwe user-agent, voor bot-herkenning
+    // Bot-label: true = crawler/scraper (telt NIET mee als echte bezoeker in getStats,
+    // maar blijft bewaard voor het "Crawlers / bots"-paneel). undefined/false = mens.
+    // Gezet door trackPageView (bekende bot-user-agents) of achteraf door
+    // classificeerBots (gedrags-patroon). Wordt NOOIT verwijderd, alleen gelabeld.
+    isBot: v.optional(v.boolean()),
   })
     .index("by_timestamp", ["timestamp"])
     .index("by_session_timestamp", ["sessionId", "timestamp"]),
