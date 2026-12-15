@@ -209,9 +209,21 @@ export const classificeerBots = internalMutation({
     sinceDays: v.optional(v.number()),
     // Drempel: vanaf hoeveel losse sessies / verschillende pagina's per IP = crawler.
     drempel: v.optional(v.number()),
+    // Aparte, hogere drempel voor Meta/Facebook-IP's: normaal IG/FB-verkeer (paar
+    // pagina's per IP) blijft tellen, maar een Meta-IP dat in z'n eentje tientallen
+    // pagina's afstruint = Meta's prefetch/preview-bot → wél labelen.
+    metaDrempel: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const DREMPEL = args.drempel ?? 15;
+    const META_DREMPEL = args.metaDrempel ?? 40;
+    // Bekende bot-IP's (o.a. de AWS-uptime-monitor die alleen de homepage aantikt;
+    // die haalt de gedrags-drempel niet want het is maar 1 pad). Vooruit worden deze
+    // al via user-agent (HeadlessChrome) gevangen; dit dekt de oude hits zonder UA.
+    const KNOWN_BOT_IPS = new Set<string>([
+      "13.57.148.235",
+      "54.183.149.156",
+    ]);
     const since =
       args.since ??
       (args.sinceDays !== undefined
@@ -239,6 +251,7 @@ export const classificeerBots = internalMutation({
 
     const teLabelen = new Set<string>(); // _id's
     let uaBots = 0;
+    let bekendIpBots = 0;
 
     // 1) User-agent-signaal
     for (const v of kandidaten) {
@@ -248,17 +261,26 @@ export const classificeerBots = internalMutation({
       }
     }
 
-    // 2) Gedrags-signaal, gegroepeerd per IP
+    // 2) Bekende bot-IP's (bv. AWS-monitor op alleen de homepage)
+    for (const v of kandidaten) {
+      if (v.ip && KNOWN_BOT_IPS.has(v.ip) && !teLabelen.has(v._id)) {
+        teLabelen.add(v._id);
+        bekendIpBots++;
+      }
+    }
+
+    // 3) Gedrags-signaal, gegroepeerd per IP. Meta-IP's doen MEE, maar met een
+    // hogere drempel (zie META_DREMPEL): zo blijft normaal IG/FB-verkeer staan en
+    // worden alleen Meta-sweeps (prefetch van de hele site) gelabeld.
     const perIp: Record<string, typeof kandidaten> = {};
     for (const v of kandidaten) {
       if (!v.ip) continue; // zonder IP niet te groeperen → laten staan (= mens)
-      // Meta/Facebook-proxy = echte IG/FB-bezoekers, nooit als bot bestempelen.
-      if (isMetaProxyIp(v.ip)) continue;
       (perIp[v.ip] ??= []).push(v);
     }
 
     const gedragsRapport: Array<{
       ip: string;
+      meta: boolean;
       sessies: number;
       verschillendePaginas: number;
       bezoeken: number;
@@ -290,9 +312,13 @@ export const classificeerBots = internalMutation({
       const menselijkSignaal =
         heeftVerblijftijd || heeftKlik || heeftSocialReferrer;
 
+      // Meta-IP's: hogere drempel (alleen echte sweeps), overige: normale drempel.
+      const isMeta = isMetaProxyIp(ip);
+      const drempel = isMeta ? META_DREMPEL : DREMPEL;
+
       const crawlerPatroon =
-        sessies >= DREMPEL &&
-        verschillendePaginas >= DREMPEL &&
+        sessies >= drempel &&
+        verschillendePaginas >= drempel &&
         eenPaginaSessies / sessies >= 0.9 &&
         !menselijkSignaal;
 
@@ -301,6 +327,7 @@ export const classificeerBots = internalMutation({
         const tijden = ipViews.map((v) => v.timestamp).sort((a, b) => a - b);
         gedragsRapport.push({
           ip,
+          meta: isMeta,
           sessies,
           verschillendePaginas,
           bezoeken: ipViews.length,
@@ -323,10 +350,12 @@ export const classificeerBots = internalMutation({
       dryRun: !!args.dryRun,
       vanaf: new Date(since).toISOString(),
       drempel: DREMPEL,
+      metaDrempel: META_DREMPEL,
       bekekenBezoeken: kandidaten.length,
       teLabelenBezoeken: teLabelen.size,
       viaUserAgent: uaBots,
-      viaGedrag: teLabelen.size - uaBots,
+      viaBekendIp: bekendIpBots,
+      viaGedrag: teLabelen.size - uaBots - bekendIpBots,
       gelabeld: args.dryRun ? 0 : teLabelen.size,
       gedragsIps: gedragsRapport,
     };
