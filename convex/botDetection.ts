@@ -93,3 +93,34 @@ export function isBotUserAgent(userAgent?: string | null): boolean {
   if (!ua) return false;
   return BOT_UA_PATRONEN.some((re) => re.test(ua));
 }
+
+/**
+ * Meta/Facebook-netwerk-IP-prefixes. Instagram- en Facebook-bezoekers komen via de
+ * in-app browser binnen over Meta's proxy-netwerk: losse datacenter-IP's die PER
+ * BEZOEKER wisselen. Op gedrag (veel losse 1-pagina-sessies, veel verschillende
+ * pagina's, geen referrer/verblijftijd) lijken die bedrieglijk veel op een crawler,
+ * maar het zijn ECHTE mensen uit je socials. Daarom sluiten we deze ranges uit van
+ * de gedrags-classificatie: nooit als bot bestempelen.
+ * Bron: bekende Meta AS-blokken; 57.141.x is het blok dat in onze eigen data opdook.
+ */
+const META_IP_PREFIXES = [
+  "31.13.",
+  "57.141.",
+  "57.144.",
+  "66.220.",
+  "69.63.",
+  "69.171.",
+  "102.132.",
+  "129.134.",
+  "157.240.",
+  "173.252.",
+  "179.60.192.",
+  "185.60.216.",
+  "204.15.20.",
+];
+
+/** True als het IP tot het Meta/Facebook-netwerk hoort (= echte IG/FB-bezoeker, geen bot). */
+export function isMetaProxyIp(ip?: string | null): boolean {
+  if (!ip) return false;
+  return META_IP_PREFIXES.some((p) => ip.startsWith(p));
+}

@@ -5,7 +5,7 @@ import { v } from "convex/values";
 import { mutation, query, internalQuery, internalMutation } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { checkAdmin } from "./adminAuth";
-import { isBotUserAgent } from "./botDetection";
+import { isBotUserAgent, isMetaProxyIp } from "./botDetection";
 
 /** Sla een paginabezoek op (publiek, geen auth vereist). */
 export const trackPageView = mutation({
@@ -252,6 +252,8 @@ export const classificeerBots = internalMutation({
     const perIp: Record<string, typeof kandidaten> = {};
     for (const v of kandidaten) {
       if (!v.ip) continue; // zonder IP niet te groeperen → laten staan (= mens)
+      // Meta/Facebook-proxy = echte IG/FB-bezoekers, nooit als bot bestempelen.
+      if (isMetaProxyIp(v.ip)) continue;
       (perIp[v.ip] ??= []).push(v);
     }
 
