@@ -61,23 +61,6 @@ export default function OverIenPage() {
           </div>
         </div>
 
-        {/* Beterschap-cadeau.nl */}
-        <div className="mb-10 rounded-2xl overflow-hidden">
-          <a
-            href="https://www.beterschap-cadeau.nl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              src="/images/beterschap-cadeau.png"
-              alt="Beterschap-cadeau.nl"
-              width={800}
-              height={500}
-              className="w-full object-cover hover:opacity-90 transition-opacity"
-            />
-          </a>
-        </div>
-
         {/* Verhaal */}
         <div className="space-y-5 text-stone-700 leading-relaxed">
           <p>
@@ -100,7 +83,28 @@ export default function OverIenPage() {
           </p>
           <p>
             Vier jaar geleden begon ik Beterschap-cadeau.nl, een plek voor mensen
-            die iemand willen steunen die iets moeilijks meemaakt. Daar volgde een{" "}
+            die iemand willen steunen die iets moeilijks meemaakt.
+          </p>
+
+          <div className="flex justify-center">
+            <a
+              href="https://www.beterschap-cadeau.nl"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full max-w-sm rounded-2xl overflow-hidden"
+            >
+              <Image
+                src="/images/beterschap-cadeau.png"
+                alt="Beterschap-cadeau.nl"
+                width={800}
+                height={500}
+                className="w-full h-auto object-cover hover:opacity-90 transition-opacity"
+              />
+            </a>
+          </div>
+
+          <p>
+            Daar volgde een{" "}
             <Link
               href="/lp/troostende-woorden"
               className="text-primary-600 hover:text-primary-700 underline underline-offset-2"
