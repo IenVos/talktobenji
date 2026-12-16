@@ -19,7 +19,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // Preview-bewust ophalen, zodat concept-previews (met geldig token) hun metadata krijgen
   // en NIET als 404 eindigen — net als in de pagina zelf.
   const previewToken = searchParams?.preview;
-  const isValidPreview = !!previewToken && previewToken === process.env.NEXT_PUBLIC_PREVIEW_SECRET;
+  const isValidPreview = !!previewToken && previewToken === process.env.PREVIEW_SECRET;
   const post = await (
     isValidPreview
       ? fetchQuery(api.blogPosts.getBySlugAdmin, { slug: params.slug }).catch(() => null)
@@ -329,7 +329,7 @@ function renderContent(content: string, ctaData?: any, ctaMap?: Map<string, any>
 
 export default async function BlogPostPage({ params, searchParams }: Props) {
   const previewToken = searchParams?.preview;
-  const isValidPreview = !!previewToken && previewToken === process.env.NEXT_PUBLIC_PREVIEW_SECRET;
+  const isValidPreview = !!previewToken && previewToken === process.env.PREVIEW_SECRET;
   const post = await (
     isValidPreview
       ? fetchQuery(api.blogPosts.getBySlugAdmin, { slug: params.slug }).catch(() => null)

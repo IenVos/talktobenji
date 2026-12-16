@@ -10,6 +10,7 @@ import {
   BookOpen, RefreshCw, Image as ImageIcon, Link as LinkIcon, ArrowLeft, Search, CheckCircle, Signpost, Archive, ArchiveRestore,
 } from "lucide-react";
 import { FormatToolbar } from "@/components/admin/FormatToolbar";
+import { usePreviewToken } from "../usePreviewToken";
 
 type FaqItem = { question: string; answer: string };
 type InternalLink = { label: string; slug: string };
@@ -133,6 +134,7 @@ function countAutoInlineLinks(post: any, allPosts: any[]): number {
 
 export default function AdminBlogPage() {
   const { adminToken } = useAdminAuth();
+  const previewSecret = usePreviewToken();
   const convex = useConvex();
   const posts = useAdminQuery(api.blogPosts.list, {});
   const linkStats = useAdminQuery(api.blogPosts.listWithLinkStats, {});
@@ -685,7 +687,7 @@ export default function AdminBlogPage() {
               </button>
               {editingId && (
                 <a
-                  href={`/blog/${form.slug}${!form.isLive ? `?preview=${process.env.NEXT_PUBLIC_PREVIEW_SECRET}` : ""}`}
+                  href={`/blog/${form.slug}${!form.isLive ? `?preview=${previewSecret}` : ""}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-sm text-primary-600 hover:underline"
@@ -1790,7 +1792,7 @@ export default function AdminBlogPage() {
                                 <ExternalLink size={17} />
                               </a>
                             ) : (
-                              <a href={`/blog/${post.slug}/preview?token=${process.env.NEXT_PUBLIC_PREVIEW_SECRET ?? "preview"}`} target="_blank" rel="noopener noreferrer"
+                              <a href={`/blog/${post.slug}/preview?token=${previewSecret}`} target="_blank" rel="noopener noreferrer"
                                 className="p-2 text-amber-500 hover:bg-amber-50 rounded-lg" title="Bekijk concept">
                                 <ExternalLink size={17} />
                               </a>

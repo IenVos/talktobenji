@@ -240,7 +240,7 @@ function renderContent(content: string, ctaData?: any, ctaMap?: Map<string, any>
 
 export default async function BlogPostPreviewPage({ params, searchParams }: Props) {
   const token = searchParams?.token;
-  if (!token || token !== process.env.NEXT_PUBLIC_PREVIEW_SECRET) notFound();
+  if (!token || token !== process.env.PREVIEW_SECRET) notFound();
 
   const post = await fetchQuery(api.blogPosts.getBySlugAdmin, { slug: params.slug }).catch(() => null);
   if (!post) notFound();

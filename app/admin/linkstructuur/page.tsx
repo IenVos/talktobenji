@@ -5,6 +5,7 @@ import { useAdminQuery, useAdminMutation } from "../AdminAuthContext";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { Network, Edit, Save, X, ExternalLink, ChevronUp, ChevronDown, Trash2 } from "lucide-react";
+import { usePreviewToken } from "../usePreviewToken";
 
 type SortField = "incoming" | "outgoing" | "anchors" | "title";
 type SortDir = "asc" | "desc";
@@ -17,6 +18,7 @@ export default function LinkStructuurPage() {
   const clearPillarAnchors = useAdminMutation(api.pillars.clearAllAnchorPhrases);
   const bulkGenerate = useAdminMutation(api.blogPosts.bulkGenerateAnchorPhrases);
   const bulkRegenerateWeak = useAdminMutation(api.blogPosts.bulkRegenerateWeakAnchorPhrases);
+  const previewSecret = usePreviewToken();
 
   const [filterPillar, setFilterPillar] = useState<string>("all");
   const [filterStatus, setFilterStatus] = useState<"all" | "live" | "concept">("all");
@@ -353,7 +355,7 @@ export default function LinkStructuurPage() {
 
                 {/* Acties */}
                 <td className="px-4 py-3">
-                  <a href={post.isLive ? `/blog/${post.slug}` : `/blog/${post.slug}/preview?token=${process.env.NEXT_PUBLIC_PREVIEW_SECRET ?? "preview"}`}
+                  <a href={post.isLive ? `/blog/${post.slug}` : `/blog/${post.slug}/preview?token=${previewSecret}`}
                     target="_blank" rel="noopener noreferrer"
                     className="p-1.5 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors inline-flex">
                     <ExternalLink size={14} />
