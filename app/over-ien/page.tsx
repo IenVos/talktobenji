@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { HeaderBar } from "@/components/chat/HeaderBar";
 import { SiteFooter } from "@/components/SiteFooter";
 
 const CANONICAL = "https://www.talktobenji.com/over-ien";
 
-// CONCEPT: staat op noindex zolang Ien de tekst nakijkt en de video/foto nog
-// moeten landen. Zet `index: true` zodra de pagina live mag (en voeg 'm toe aan
-// het "Over"-menu). Dit is een belangrijke EEAT/trust-pagina voor een YMYL-site.
+// Belangrijke EEAT/trust-pagina voor een YMYL-site: staat op index. Inbound
+// links lopen o.a. via de auteur-byline onder de blogartikelen (AuthorCard).
 export const metadata: Metadata = {
   title: "Over Ien | De oprichter van Talk To Benji",
   description:
     "Ik ben Ien, de oprichter van Talk To Benji. Ik maakte Benji vanuit wat ik zelf meemaakte: hoe eenzaam het kan zijn om verdriet in stilte te dragen.",
-  robots: { index: false, follow: true },
+  robots: { index: true, follow: true },
   alternates: { canonical: CANONICAL },
 };
 
@@ -61,12 +61,21 @@ export default function OverIenPage() {
           </div>
         </div>
 
-        {/* Video-slot: vervang de placeholder door een <video> of embed zodra de
-            korte video klaar is waarin Ien haar verhaal vertelt. */}
-        <div className="mb-10 rounded-2xl border border-dashed border-stone-300 bg-stone-100 px-6 py-10 text-center">
-          <p className="text-sm text-stone-500">
-            Hier komt een korte video waarin Ien in het kort haar verhaal vertelt.
-          </p>
+        {/* Beterschap-cadeau.nl */}
+        <div className="mb-10 rounded-2xl overflow-hidden">
+          <a
+            href="https://www.beterschap-cadeau.nl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              src="/images/beterschap-cadeau.png"
+              alt="Beterschap-cadeau.nl"
+              width={800}
+              height={500}
+              className="w-full object-cover hover:opacity-90 transition-opacity"
+            />
+          </a>
         </div>
 
         {/* Verhaal */}
@@ -91,10 +100,22 @@ export default function OverIenPage() {
           </p>
           <p>
             Vier jaar geleden begon ik Beterschap-cadeau.nl, een plek voor mensen
-            die iemand willen steunen die iets moeilijks meemaakt. Daar volgde een
-            troostwoordenboekje op, en voor wie het verdriet zelf draagt het Niet
-            Alleen programma. Maar één vraag bleef terugkomen: hoe help ik mensen
-            direct, op het moment dat ze er zelf middenin zitten?
+            die iemand willen steunen die iets moeilijks meemaakt. Daar volgde een{" "}
+            <Link
+              href="/lp/troostende-woorden"
+              className="text-primary-600 hover:text-primary-700 underline underline-offset-2"
+            >
+              troostwoordenboekje
+            </Link>{" "}
+            op, en voor wie het verdriet zelf draagt het{" "}
+            <Link
+              href="/lp/niet-alleen-kiezen"
+              className="text-primary-600 hover:text-primary-700 underline underline-offset-2"
+            >
+              Niet Alleen programma
+            </Link>
+            . Maar één vraag bleef terugkomen: hoe help ik mensen direct, op het
+            moment dat ze er zelf middenin zitten?
           </p>
           <p>
             Benji is mijn antwoord op die vraag. Een luisterend oor dat er altijd
@@ -117,21 +138,6 @@ export default function OverIenPage() {
           </Link>
         </div>
 
-        {/* CTA */}
-        <div className="mt-6 flex flex-col sm:flex-row gap-3">
-          <Link
-            href="/benji"
-            className="inline-block text-center bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl px-6 py-3 transition-colors"
-          >
-            Begin een gesprek met Benji
-          </Link>
-          <Link
-            href="/lp/zij-aan-zij"
-            className="inline-block text-center border border-stone-300 text-stone-700 font-medium rounded-xl px-6 py-3 hover:bg-stone-100 transition-colors"
-          >
-            Persoonlijke begeleiding met Ien
-          </Link>
-        </div>
       </div>
 
       <SiteFooter variant="dark" />
