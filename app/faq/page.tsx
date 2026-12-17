@@ -510,7 +510,7 @@ export default async function FaqPage() {
             Staat je vraag er niet tussen? Stuur een email naar{" "}
             <a href="mailto:contactmetien@talktobenji.com" className="text-primary-600 hover:underline">contactmetien@talktobenji.com</a> of gebruik het contactformulier. We helpen je graag verder.
           </p>
-          <p className="text-xs text-gray-500">Laatste update: Januari 2026</p>
+          <p className="text-xs text-gray-500">Laatste update: januari 2026</p>
         </div>
 
         <div className="pt-6 border-t border-gray-200">
