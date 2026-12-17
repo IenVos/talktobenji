@@ -176,7 +176,7 @@ const KENMERKEN = [
   {
     icon: <IconHeart />,
     titel: "Persoonlijk en veilig",
-    tekst: "Benji onthoudt wat jij deelt en past zich aan jou aan.",
+    tekst: "Met een gratis account onthoudt Benji wat je deelt en past zich aan jou aan.",
   },
   {
     icon: <IconChat />,
