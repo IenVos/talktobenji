@@ -183,6 +183,7 @@ export const BLOCK_SCHEMAS: Record<string, Field[]> = {
   stappen: [
     { key: "eyebrow", label: "Label", kind: "text" },
     { key: "titel", label: "Titel", kind: "text" },
+    { key: "lead", label: "Inleiding (optioneel)", kind: "textarea", rows: 2 },
     {
       key: "steps", label: "Stappen", kind: "objectList", itemLabel: "Stap",
       fields: [
@@ -190,6 +191,7 @@ export const BLOCK_SCHEMAS: Record<string, Field[]> = {
         { key: "tekst", label: "Tekst", kind: "textarea", rows: 2 },
       ],
     },
+    { key: "slot", label: "Slotzin (optioneel)", kind: "textarea", rows: 2 },
     { key: "afbeelding", label: "Afbeelding (optioneel)", kind: "image" },
   ],
   ditkrijgje: [
