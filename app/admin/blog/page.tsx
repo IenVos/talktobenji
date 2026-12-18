@@ -698,17 +698,50 @@ export default function AdminBlogPage() {
               )}
             </div>
 
-            {/* SEO-ronde notitie (read-only, gevuld door het SEO-gereedschap) */}
+            {/* Wijzigingen: automatisch logboek (changeLog) + handmatige SEO-notitie */}
             {editingId && (() => {
               const current = (posts ?? []).find((p: any) => p._id === editingId);
-              if (!current?.seoOptimizedAt) return null;
+              if (!current) return null;
+              const log = (current.changeLog ?? []) as { at: number; fields: string[]; note?: string }[];
+              const latest = log.length ? log[log.length - 1] : null;
+              if (!current.seoOptimizedAt && !latest) return null;
+              const FIELD_LABELS: Record<string, string> = {
+                slug: "slug", title: "titel", seoTitle: "SEO-titel", content: "tekst",
+                excerpt: "samenvatting", metaDescription: "meta", coverImageStorageId: "afbeelding",
+                publishedAt: "publicatiedatum", isLive: "live-status", faqItems: "FAQ",
+                internalLinks: "interne links", pillarSlug: "pillar", sources: "bronnen",
+                focusKeyword: "focuszoekwoord", ctaKey: "CTA", excerptCtaKey: "CTA (kort)",
+                tags: "tags", anchorPhrases: "ankerzinnen", noindex: "noindex", archived: "archief",
+              };
+              const fmt = (ms: number) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+              const labelFields = (fields: string[]) => fields.map((f) => FIELD_LABELS[f] ?? f).join(", ");
               return (
-                <div className="px-3 py-2.5 bg-teal-50 border border-teal-200 rounded-lg">
-                  <p className="text-xs font-semibold text-teal-800 flex items-center gap-1.5">
-                    <Search size={13} />
-                    Laatste SEO-ronde · {new Date(current.seoOptimizedAt).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}
-                  </p>
-                  {current.seoNote && <p className="text-xs text-teal-700 mt-1 leading-relaxed">{current.seoNote}</p>}
+                <div className="px-3 py-2.5 bg-teal-50 border border-teal-200 rounded-lg space-y-1.5">
+                  {latest && (
+                    <p className="text-xs font-semibold text-teal-800 flex items-center gap-1.5">
+                      <Search size={13} />
+                      Laatst gewijzigd · {fmt(latest.at)} — {labelFields(latest.fields)}
+                    </p>
+                  )}
+                  {current.seoOptimizedAt && (
+                    <p className="text-xs text-teal-700">
+                      Laatste SEO-ronde · {fmt(current.seoOptimizedAt)}
+                      {current.seoNote && <span className="block mt-0.5 leading-relaxed">{current.seoNote}</span>}
+                    </p>
+                  )}
+                  {log.length > 1 && (
+                    <details className="text-xs text-teal-700">
+                      <summary className="cursor-pointer select-none font-medium">Volledige geschiedenis ({log.length})</summary>
+                      <ul className="mt-1 space-y-0.5 pl-1">
+                        {[...log].reverse().map((e, i) => (
+                          <li key={i}>
+                            <span className="font-medium">{fmt(e.at)}</span> — {labelFields(e.fields)}
+                            {e.note && <span className="opacity-80"> · {e.note}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </div>
               );
             })()}

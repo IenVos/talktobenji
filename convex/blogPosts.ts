@@ -3,6 +3,33 @@ import { mutation, query, internalMutation } from "./_generated/server";
 import { api } from "./_generated/api";
 import { checkAdmin } from "./adminAuth";
 
+// --- Automatisch wijzigingslogboek ---------------------------------------
+// Inhoudelijke velden die we volgen. Een opslag die een van deze velden wijzigt,
+// voegt een regel toe aan blogPosts.changeLog (datum + welke velden). Zo blijft
+// het "wat is gewijzigd"-kader in de admin altijd actueel.
+const TRACK_FIELDS = new Set([
+  "slug", "title", "seoTitle", "content", "excerpt", "metaDescription",
+  "coverImageStorageId", "publishedAt", "isLive", "faqItems", "internalLinks",
+  "pillarSlug", "sources", "focusKeyword", "ctaKey", "excerptCtaKey", "tags",
+  "anchorPhrases", "noindex", "archived",
+]);
+type ChangeEntry = { at: number; fields: string[]; note?: string };
+/** Welke getrackte velden zijn echt veranderd t.o.v. het huidige document. */
+function diffTracked(current: any, next: Record<string, unknown>): string[] {
+  const changed: string[] = [];
+  for (const key of Object.keys(next)) {
+    if (!TRACK_FIELDS.has(key)) continue;
+    if (JSON.stringify(current?.[key] ?? null) !== JSON.stringify(next[key] ?? null)) {
+      changed.push(key);
+    }
+  }
+  return changed;
+}
+/** Voeg een regel toe aan het logboek en bewaar de laatste 30. */
+function appendChange(log: ChangeEntry[] | undefined, entry: ChangeEntry): ChangeEntry[] {
+  return [...(log ?? []), entry].slice(-30);
+}
+
 // Herbruikbaar SEO-gereedschap: patch een blogpost op slug (geen admin-token nodig,
 // draaien via `npx convex run blogPosts:_seoPatchBlog '{...}'`). Voor de systematische
 // optimalisatieronde: meta-description, ankerzinnen (vervangt) en interne links (voegt
@@ -67,6 +94,14 @@ export const _seoPatchBlog = internalMutation({
     if (args.seoNote !== undefined) {
       patch.seoNote = args.seoNote;
       patch.seoOptimizedAt = Date.now();
+    }
+    const changedSeo = diffTracked(post, patch);
+    if (changedSeo.length) {
+      patch.changeLog = appendChange(post.changeLog, {
+        at: Date.now(),
+        fields: changedSeo,
+        ...(args.seoNote !== undefined ? { note: args.seoNote } : {}),
+      });
     }
     await ctx.db.patch(post._id, patch);
     return { slug: args.slug, gepatcht: Object.keys(patch) };
@@ -351,9 +386,15 @@ export const update = mutation({
   handler: async (ctx, args) => {
     await checkAdmin(ctx, args.adminToken);
     const { adminToken, id, ...fields } = args;
+    const current = await ctx.db.get(id);
+    if (!current) throw new Error("Blogpost niet gevonden.");
     const patch: Record<string, unknown> = { updatedAt: Date.now() };
     for (const [key, val] of Object.entries(fields)) {
       if (val !== undefined) patch[key] = val === "" ? undefined : val;
+    }
+    const changed = diffTracked(current, patch);
+    if (changed.length) {
+      patch.changeLog = appendChange(current.changeLog, { at: Date.now(), fields: changed });
     }
     await ctx.db.patch(id, patch);
   },

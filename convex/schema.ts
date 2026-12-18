@@ -1343,6 +1343,11 @@ export default defineSchema({
     archived: v.optional(v.boolean()),       // Bewust met pensioen: niet publiek, niet in sitemap, meestal met redirect
     seoNote: v.optional(v.string()),         // Korte notitie: wat is er bij de laatste SEO-ronde aangepast (zichtbaar in admin)
     seoOptimizedAt: v.optional(v.number()),  // Wanneer de laatste SEO-ronde plaatsvond
+    changeLog: v.optional(v.array(v.object({ // Automatisch wijzigingslogboek: elke opslag die inhoud wijzigt voegt een regel toe
+      at: v.number(),                        // tijdstip van de wijziging (ms)
+      fields: v.array(v.string()),           // welke velden zijn veranderd (ruwe veldnamen; admin vertaalt naar NL)
+      note: v.optional(v.string()),          // optionele notitie (bijv. de SEO-notitie bij een SEO-ronde)
+    }))),
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_slug", ["slug"]).index("by_published", ["publishedAt"]).index("by_pillar", ["pillarSlug"]),
