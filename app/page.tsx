@@ -5,7 +5,6 @@ import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeaderConcept } from "./home-concept/SiteHeaderConcept";
-import { FeatureShowcase, type FeatureItem } from "./home-concept/FeatureShowcase";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -174,8 +173,8 @@ const KENMERKEN = [
   },
   {
     icon: <IconHeart />,
-    titel: "Persoonlijk en veilig",
-    tekst: "Met een gratis account onthoudt Benji wat je deelt en past zich aan jou aan.",
+    titel: "Anoniem beginnen",
+    tekst: "Met een gratis account onthoudt Benji wat je deelt en kun je later verdergaan.",
   },
   {
     icon: <IconChat />,
@@ -244,35 +243,24 @@ const FAQ: FaqItem[] = [
 
 
 export default async function HomePage() {
-  const [saved, liveTestimonials, faqItems, laatsteArtikelen] = await Promise.all([
+  const [saved, liveTestimonials, faqItems] = await Promise.all([
     fetchQuery(api.pageContent.getPublicPageContent, { pageKey: "homepage" }).catch(() => null),
     fetchQuery(api.testimonials.listActive, {}).catch(() => []),
     fetchQuery(api.homepageFaq.listActief, {}).catch(() => []),
-    fetchQuery(api.pillars.latestArticlePerPillar, {}).catch(() => [] as any[]),
   ]);
   const c = { ...DEFAULTS, ...(saved ?? {}) };
 
-  let customFeatures: FeatureItem[] | undefined;
-  if (c.screenshots) {
-    try { customFeatures = JSON.parse(c.screenshots); } catch {}
-  }
+  // Één doel: elke primaire knop op de homepage leidt naar het gesprek met Benji,
+  // in dezelfde goud-accent stijl — goed zichtbaar op zowel donkere als lichte secties.
+  const praatKnop = "w-full sm:w-auto px-8 py-4 bg-[#F0B429] text-primary-900 font-semibold rounded-xl hover:brightness-95 transition-all shadow text-base text-center inline-flex items-center justify-center";
 
-  // Homepage-blokken ("Waar kan ik je mee helpen?"): dynamisch, admin-beheerd.
-  // Fallback naar de oude drie vaste blokken als er nog niets is ingesteld.
-  type HelpBlok = { icon: string; titel: string; tekst: string; cta: string; url: string };
-  let helpBlokken: HelpBlok[] = [];
-  if (c.helpBlokken) {
-    try { helpBlokken = JSON.parse(c.helpBlokken); } catch {}
-  }
-  if (!helpBlokken.length) {
-    helpBlokken = [
-      { icon: "chat",  titel: c.blok1Titel, tekst: c.blok1Tekst, cta: c.blok1Cta, url: c.blok1Url || "/benji" },
-      { icon: "blog",  titel: c.blok2Titel, tekst: c.blok2Tekst, cta: c.blok2Cta, url: c.blok2Url || "/blog" },
-      { icon: "heart", titel: c.blok3Titel, tekst: c.blok3Tekst, cta: c.blok3Cta, url: c.blok3Url || "/lp/jaar-toegang" },
-    ];
-  }
-  helpBlokken = helpBlokken.filter(b => b && (b.titel || b.tekst));
-  const blokKleuren = ["bg-primary-600", "bg-primary-700", "bg-primary-800"];
+  // De vier themapagina's (pillars) voor het "Lezen over je onderwerp"-blok onderaan.
+  const themaKaarten = [
+    { href: "/thema/rouw-en-verdriet", titel: "Rouw en verdriet", tekst: "Omgaan met het verlies van iemand die je liefhad." },
+    { href: "/thema/verlies-van-een-huisdier", titel: "Verlies van een huisdier", tekst: "Rouwen om een dier dat een deel van je leven was." },
+    { href: "/thema/relatiebreuk-verwerken", titel: "Relatiebreuk verwerken", tekst: "Verdergaan na het einde van een relatie." },
+    { href: "/thema/niet-zichtbaar-verdriet", titel: "Onzichtbaar verdriet", tekst: "Als je rouw niet gezien wordt door de mensen om je heen." },
+  ];
 
   const ervaringen: { tekst: string; naam: string }[] =
     liveTestimonials && liveTestimonials.length > 0
@@ -337,24 +325,34 @@ export default async function HomePage() {
             {metRegelafbrekingen(c.heroSubtitle)}
           </p>
 
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/benji"
-              className="w-full sm:w-auto px-8 py-4 bg-white text-primary-900 font-semibold rounded-xl hover:bg-primary-50 transition-colors shadow text-base text-center"
-            >
-              {c.heroCta1}
-            </Link>
-            <Link
-              href="/blog"
-              className="w-full sm:w-auto px-8 py-4 bg-primary-700 text-white font-medium rounded-xl hover:bg-primary-600 transition-colors text-base border border-primary-600 text-center"
-            >
-              {c.heroCta2}
+          <div className="mt-10 flex items-center justify-center">
+            <Link href="/benji" className={praatKnop}>
+              Ik wil even praten
             </Link>
           </div>
 
-          <p className="mt-6 text-sm text-primary-300">
-            {metRegelafbrekingen(c.heroNote)}
+          <p className="mt-6 text-base sm:text-lg text-white font-medium">
+            Je eerste vijf gesprekken zijn gratis. Geen account nodig.
           </p>
+        </div>
+      </section>
+
+      {/* Drie zekerheden — direct onder de hero */}
+      <section className="bg-primary-900 border-t border-primary-800">
+        <div className="max-w-5xl mx-auto px-6 py-14">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+            {KENMERKEN.map((k) => (
+              <div key={k.titel} className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-xl bg-primary-800 text-primary-300 flex items-center justify-center flex-shrink-0">
+                  {k.icon}
+                </div>
+                <div>
+                  <h2 className="text-sm font-semibold text-white mb-1">{k.titel}</h2>
+                  <p className="text-sm text-primary-300 leading-relaxed">{k.tekst}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -372,20 +370,6 @@ export default async function HomePage() {
               {c.herkSlot}
             </p>
           </div>
-        </div>
-      </section>
-
-      {/* Oplossing: maar het is toch maar AI? */}
-      <section className="max-w-2xl mx-auto px-6 pt-8 pb-12 sm:pb-14">
-        <div className="bg-primary-50 border border-primary-100 rounded-2xl p-7 sm:p-9">
-          <h2 className="text-xl sm:text-2xl font-bold text-primary-900 mb-4 text-balance">
-            {c.aiTitel}
-          </h2>
-          <div className="space-y-4 text-sm sm:text-[15px] text-primary-700 leading-relaxed text-pretty">
-            {metAlineas(c.aiTekst)}
-            <p>Benji is er voor de momenten ertussenin, en helpt je weer richting <Link href="/talk-to-people" className="font-medium text-primary-700 underline underline-offset-2 hover:text-primary-900 transition-colors">de mensen om je heen</Link> wanneer jij zover bent.</p>
-          </div>
-          <p className="mt-4 text-xs text-primary-400">Benji is geen therapeut en vervangt geen professionele hulp.</p>
         </div>
       </section>
 
@@ -415,14 +399,31 @@ export default async function HomePage() {
                   {s.cta}<IconArrow />
                 </Link>
               )}
-              {s.stap === "3" && (
-                <Link href="/benji" className="inline-flex items-center gap-1 mt-3 text-sm font-semibold hover:opacity-80 transition-opacity" style={{ color: "#F0B429" }}>
-                  Start je eerste gesprek met Benji<IconArrow />
-                </Link>
-              )}
             </div>
           ))}
         </div>
+        <p className="mt-8 text-center text-sm font-medium text-primary-700">
+          Geen afspraak. Geen wachttijd. Geen oordeel.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Link href="/benji" className={praatKnop}>
+            Ik wil even praten
+          </Link>
+        </div>
+        </div>
+      </section>
+
+      {/* Oplossing: maar het is toch maar AI? */}
+      <section className="max-w-2xl mx-auto px-6 pt-8 pb-12 sm:pb-14">
+        <div className="bg-primary-50 border border-primary-100 rounded-2xl p-7 sm:p-9">
+          <h2 className="text-xl sm:text-2xl font-bold text-primary-900 mb-4 text-balance">
+            {c.aiTitel}
+          </h2>
+          <div className="space-y-4 text-sm sm:text-[15px] text-primary-700 leading-relaxed text-pretty">
+            {metAlineas(c.aiTekst)}
+            <p>Benji is er voor de momenten ertussenin, en helpt je weer richting <Link href="/talk-to-people" className="font-medium text-primary-700 underline underline-offset-2 hover:text-primary-900 transition-colors">de mensen om je heen</Link> wanneer jij zover bent.</p>
+          </div>
+          <p className="mt-4 text-xs text-primary-400">Benji is geen therapeut en vervangt geen professionele hulp.</p>
         </div>
       </section>
 
@@ -433,8 +434,8 @@ export default async function HomePage() {
             Wat anderen zeggen
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {ervaringen.slice(0, 4).map((e) => (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {ervaringen.slice(0, 3).map((e) => (
               <div key={e.naam + e.tekst.slice(0, 20)} className="bg-white rounded-xl border border-gray-100 flex flex-col p-5">
                 <svg viewBox="0 0 24 24" className="w-5 h-5 text-primary-200 mb-2 flex-shrink-0" fill="currentColor">
                   <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
@@ -449,35 +450,6 @@ export default async function HomePage() {
           <p className="mt-6 text-xs text-center max-w-lg mx-auto text-balance" style={{ color: "#b0b8c8" }}>
             Vanwege privacy gebruiken we geen volledige naam of foto, maar we zijn oprecht blij dat deze mensen hun ervaring met Benji willen delen.
           </p>
-        </div>
-      </section>
-
-      {/* Screenshot strip */}
-      <section className="py-12 sm:py-16 bg-primary-50">
-        <div className="max-w-5xl mx-auto px-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary-400 text-center mb-2">Wat je krijgt</p>
-          <h2 className="text-xl sm:text-2xl font-bold text-primary-900 text-center mb-6 text-balance">
-            {c.showcaseTitel}
-          </h2>
-          {(() => {
-            const punten = (c.showcaseSubtitel || "").split(/\s*\|\s*|\n/).map((s) => s.trim()).filter(Boolean);
-            if (!punten.length) return null;
-            return (
-              <div className="text-center mb-10">
-                <ul className="inline-block text-left space-y-2.5">
-                  {punten.map((punt, i) => (
-                    <li key={i} className="flex items-center gap-2.5 text-sm sm:text-[15px] text-primary-700 leading-relaxed">
-                      <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 flex-shrink-0" style={{ color: "#F0B429" }} aria-hidden="true">
-                        <path fillRule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.5 7.5a1 1 0 01-1.42 0l-3.5-3.5a1 1 0 011.42-1.42l2.79 2.79 6.79-6.79a1 1 0 011.42 0z" clipRule="evenodd" />
-                      </svg>
-                      <span>{punt}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })()}
-          <FeatureShowcase features={customFeatures} />
         </div>
       </section>
 
@@ -503,156 +475,12 @@ export default async function HomePage() {
             {c.overTitle}
           </h2>
           <div className="space-y-4 text-sm text-primary-700 leading-relaxed text-left">
-            <p>{c.overP1}</p>
-            <p>{c.overP2}</p>
-            <p>{c.overP3}</p>
-          </div>
-          <Link
-            href="/waarom-benji"
-            className="inline-flex items-center gap-1.5 mt-5 text-sm font-medium hover:opacity-80 transition-opacity"
-            style={{ color: "#7ec8e3" }}
-          >
-            Waarom Benji?
-            <IconArrow />
-          </Link>
-        </div>
-      </section>
-
-      {/* Blokken: "Waar kan ik je mee helpen?" */}
-      <section className="bg-primary-50">
-        <div className="max-w-5xl mx-auto px-6 py-16 sm:py-20">
-        <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 text-center mb-3 text-balance">
-          {c.blokkenTitel}
-        </h2>
-        <p className="text-primary-600 text-center mb-12 max-w-lg mx-auto text-balance">
-          {c.blokkenSubtitel}
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {helpBlokken.map((blok, i) => {
-            const Icon = HELP_ICONS[blok.icon] ?? IconChat;
-            return (
-              <Link
-                key={i}
-                href={blok.url || "#"}
-                className="group relative flex flex-col bg-white border border-primary-100 rounded-2xl p-6 hover:shadow-md hover:border-primary-300 transition-all"
-              >
-                <div className={`w-12 h-12 rounded-xl ${blokKleuren[i % blokKleuren.length]} text-white flex items-center justify-center mb-4 flex-shrink-0`}>
-                  <Icon />
-                </div>
-                <h3 className="text-base font-semibold mb-2 text-balance" style={{ color: "#F0B429" }}>{blok.titel}</h3>
-                <p className="text-sm text-primary-600 leading-relaxed flex-1 text-balance">{blok.tekst}</p>
-                {blok.cta && (
-                  <div className="mt-5 text-sm font-medium text-primary-700 flex items-center gap-1.5 group-hover:gap-2.5 transition-all">
-                    {blok.cta}
-                    <IconArrow />
-                  </div>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-        </div>
-      </section>
-
-      {/* Kenmerken strip */}
-      <section className="bg-primary-900">
-        <div className="max-w-5xl mx-auto px-6 py-14">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            {KENMERKEN.map((k) => (
-              <div key={k.titel} className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-primary-800 text-primary-300 flex items-center justify-center flex-shrink-0">
-                  {k.icon}
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-white mb-1">{k.titel}</h3>
-                  <p className="text-sm text-primary-300 leading-relaxed">{k.tekst}</p>
-                </div>
-              </div>
-            ))}
+            {c.overP1 && <p>{c.overP1}</p>}
+            {c.overP2 && <p>{c.overP2}</p>}
+            {c.overP3 && <p>{c.overP3}</p>}
           </div>
         </div>
       </section>
-
-      {/* Zij aan Zij: de stap na Benji */}
-      <section className="bg-white border-y border-primary-100">
-        <div className="max-w-3xl mx-auto px-6 py-16 sm:py-20 text-center">
-          <p className="text-sm font-semibold mb-3 tracking-wide" style={{ color: "#4a7c59" }}>
-            {metRegelafbrekingen(c.zazLabel)}
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 mb-4 text-balance">
-            {c.zazTitel}
-          </h2>
-          <p className="text-primary-600 leading-relaxed max-w-xl mx-auto text-balance">
-            {c.zazTekst}
-          </p>
-          {c.zazCtaUrl ? (
-            <Link
-              href={c.zazCtaUrl}
-              className="mt-8 inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm text-white transition-colors hover:opacity-90"
-              style={{ backgroundColor: "#4a7c59" }}
-            >
-              {c.zazCta}
-              <span aria-hidden="true">→</span>
-            </Link>
-          ) : (
-            <div
-              className="mt-8 inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm border cursor-default select-none"
-              style={{ backgroundColor: "#f0f5f1", color: "#4a7c59", borderColor: "#cfe0d5" }}
-            >
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "#4a7c59" }} aria-hidden="true" />
-              {c.zazCta}
-            </div>
-          )}
-          {c.zazMicro && (
-            <p className="mt-3 text-xs text-primary-400 max-w-sm mx-auto text-balance">
-              {c.zazMicro}
-            </p>
-          )}
-        </div>
-      </section>
-
-      {/* Laatste artikelen per thema */}
-      {(laatsteArtikelen as any[]).length > 0 && (
-        <section className="bg-primary-50 border-t border-primary-100">
-          <div className="max-w-5xl mx-auto px-6 py-16 sm:py-20">
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary-400 text-center mb-2">Om te lezen</p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 text-center mb-3 text-balance">
-              Woorden die kunnen helpen
-            </h2>
-            <p className="text-primary-600 text-center mb-12 max-w-lg mx-auto text-balance">
-              Verhalen en artikelen over verdriet, verlies en eenzaamheid. Lees op je eigen tempo.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              {(laatsteArtikelen as any[]).map((a) => (
-                <Link
-                  key={a.slug}
-                  href={`/blog/${a.slug}`}
-                  className="group bg-white rounded-2xl border border-primary-100 overflow-hidden hover:shadow-md hover:border-primary-300 transition-all flex flex-col"
-                >
-                  {a.coverImageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.coverImageUrl} alt={a.title} loading="lazy" decoding="async" className="w-full h-40 object-cover" />
-                  ) : (
-                    <div className="w-full h-40 bg-gradient-to-br from-primary-100 to-primary-200" />
-                  )}
-                  <div className="p-5 flex flex-col flex-1">
-                    <span className="text-xs font-medium text-primary-500 mb-2 line-clamp-1">{a.pillarTitle}</span>
-                    <h3 className="font-semibold text-primary-900 leading-snug mb-2 text-balance group-hover:text-primary-700 transition-colors">{a.title}</h3>
-                    {a.excerpt && <p className="text-sm text-primary-600 line-clamp-2 flex-1">{a.excerpt}</p>}
-                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary-700 group-hover:gap-2 transition-all">Lees verder<IconArrow /></span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-10 text-center">
-              <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-700 border border-primary-200 rounded-xl px-5 py-2.5 hover:bg-white hover:border-primary-300 transition-colors">
-                Bekijk alle artikelen<IconArrow />
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-6 py-16 sm:py-20">
@@ -711,13 +539,42 @@ export default async function HomePage() {
           <p className="text-primary-600 mb-8 max-w-sm mx-auto text-balance">
             {c.ctaTekst}
           </p>
-          <Link
-            href="/benji"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-primary-800 text-white font-semibold rounded-xl hover:bg-primary-700 transition-colors shadow text-base"
-          >
-            <IconChat />
-            {c.ctaKnop}
-          </Link>
+          <div className="flex justify-center">
+            <Link href="/benji" className={praatKnop}>
+              Ik wil even praten
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Lezen over je onderwerp: de themapagina's */}
+      <section className="bg-white border-t border-primary-100">
+        <div className="max-w-5xl mx-auto px-6 py-14 sm:py-16">
+          <h2 className="text-lg sm:text-xl font-semibold text-primary-900 text-center mb-2 text-balance">
+            Lezen over je onderwerp
+          </h2>
+          <p className="text-sm text-primary-500 text-center mb-8 max-w-md mx-auto text-balance">
+            Op je eigen tempo, wanneer je er klaar voor bent.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {themaKaarten.map((t) => (
+              <Link
+                key={t.href}
+                href={t.href}
+                className="group flex flex-col bg-primary-50 border border-primary-100 rounded-2xl p-5 hover:bg-white hover:border-primary-300 hover:shadow-sm transition-all"
+              >
+                <h3 className="text-sm font-semibold text-primary-900 mb-1.5 text-balance group-hover:text-primary-700 transition-colors">
+                  {t.titel}
+                </h3>
+                <p className="text-xs text-primary-500 leading-relaxed flex-1 text-balance">
+                  {t.tekst}
+                </p>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary-700 group-hover:gap-2 transition-all">
+                  Lees meer<IconArrow />
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

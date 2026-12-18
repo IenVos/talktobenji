@@ -185,12 +185,12 @@ export function SiteHeader() {
         {/* Rechts: Inloggen + CTA (desktop) */}
         <div className="hidden md:flex items-center gap-5 flex-shrink-0">
           <Link href="/inloggen" className={`text-sm transition-colors ${pathname === "/inloggen" ? "text-white" : "text-primary-300 hover:text-white"}`}>Inloggen</Link>
-          <Link href={CTA_HREF} className="inline-flex items-center px-4 py-2 rounded-xl bg-white text-primary-900 text-sm font-semibold hover:bg-primary-50 transition-colors">{CTA_LABEL}</Link>
+          <Link href={CTA_HREF} className="inline-flex items-center px-4 py-2 rounded-xl bg-[#F0B429] text-primary-900 text-sm font-semibold hover:brightness-95 transition-all">{CTA_LABEL}</Link>
         </div>
 
         {/* Mobiel: compacte CTA + menu-icoon */}
         <div className="flex md:hidden items-center gap-2 flex-shrink-0">
-          <Link href={CTA_HREF} onClick={closeAll} className="inline-flex items-center px-3 py-1.5 rounded-lg bg-white text-primary-900 text-xs font-semibold hover:bg-primary-50 transition-colors">{CTA_LABEL}</Link>
+          <Link href={CTA_HREF} onClick={closeAll} className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#F0B429] text-primary-900 text-xs font-semibold hover:brightness-95 transition-all">{CTA_LABEL}</Link>
           <button type="button" onClick={() => setMobileOpen((v) => !v)} aria-label={mobileOpen ? "Menu sluiten" : "Menu openen"} aria-expanded={mobileOpen} className="p-2 rounded-lg text-primary-200 hover:text-white transition-colors">
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>

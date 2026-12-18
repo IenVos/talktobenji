@@ -10,6 +10,27 @@ export function SiteFooter({ variant, compact }: { variant?: "light" | "dark"; c
 
   return (
     <footer className={`bg-primary-900 px-4 text-center ${compact ? "py-3" : "py-8"}`}>
+      {!compact && (
+        <p className="text-[11px] text-white/50 mb-4 max-w-xl mx-auto leading-relaxed">
+          Zit je in een crisis of denk je aan zelfmoord? Bel 113 Zelfmoordpreventie:{" "}
+          <a href="tel:08000113" className="underline underline-offset-2 hover:text-white/80 transition-colors">
+            0800-0113
+          </a>{" "}
+          (gratis, dag en nacht) of kijk op{" "}
+          <a href="https://www.113.nl" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white/80 transition-colors">
+            113.nl
+          </a>
+          . In België: Zelfmoordlijn{" "}
+          <a href="tel:1813" className="underline underline-offset-2 hover:text-white/80 transition-colors">
+            1813
+          </a>
+          . Bij direct gevaar:{" "}
+          <a href="tel:112" className="underline underline-offset-2 hover:text-white/80 transition-colors">
+            112
+          </a>
+          .
+        </p>
+      )}
       <div className="flex items-center justify-center gap-4 flex-wrap">
         {!compact && (
           <>
