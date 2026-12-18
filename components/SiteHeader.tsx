@@ -96,7 +96,11 @@ export function SiteHeader() {
 
   const navBtn = (actief: boolean) =>
     `flex items-center gap-1 text-sm transition-colors ${actief ? "text-white" : "text-primary-300 hover:text-white"}`;
-  const panelCls = "absolute top-full left-0 mt-2 bg-primary-800 rounded-xl shadow-xl border border-primary-700 overflow-hidden py-1";
+  // Buitenste wrapper = transparant bruggetje (pt-2) zodat de muis van knop naar
+  // paneel kan bewegen zonder dat de dropdown sluit (het is een kind-element, dus
+  // hover telt mee). De binnenste div is de zichtbare kaart met de 8px-ruimte eronder.
+  const panelWrap = "absolute top-full left-0 pt-2";
+  const panelCard = "bg-primary-800 rounded-xl shadow-xl border border-primary-700 overflow-hidden py-1";
   const itemCls = "block px-4 py-2.5 text-sm text-primary-200 hover:text-white hover:bg-primary-700 transition-colors";
 
   const closeAll = () => { setDesktopOpen(null); setMobileOpen(false); setMobileSection(null); };
@@ -119,14 +123,16 @@ export function SiteHeader() {
               <span className={`transition-transform ${desktopOpen === "voor" ? "rotate-180" : ""}`}><ChevronDown /></span>
             </button>
             {desktopOpen === "voor" && (
-              <div className={`${panelCls} w-64`} role="menu">
-                <div className="px-4 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary-400">{VOOR_JOU_KOP}</div>
-                {VOOR_JOU.map((item, i) => (
-                  <div key={item.href}>
-                    {i === VOOR_JOU_DIVIDER_BEFORE && <div className="my-1 mx-4 border-t border-primary-700" aria-hidden />}
-                    <Link href={item.href} role="menuitem" onClick={closeAll} className={itemCls}>{item.label}</Link>
-                  </div>
-                ))}
+              <div className={panelWrap}>
+                <div className={`${panelCard} w-64`} role="menu">
+                  <div className="px-4 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary-400">{VOOR_JOU_KOP}</div>
+                  {VOOR_JOU.map((item, i) => (
+                    <div key={item.href}>
+                      {i === VOOR_JOU_DIVIDER_BEFORE && <div className="my-1 mx-4 border-t border-primary-700" aria-hidden />}
+                      <Link href={item.href} role="menuitem" onClick={closeAll} className={itemCls}>{item.label}</Link>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -138,16 +144,18 @@ export function SiteHeader() {
               <span className={`transition-transform ${desktopOpen === "wat" ? "rotate-180" : ""}`}><ChevronDown /></span>
             </button>
             {desktopOpen === "wat" && (
-              <div className={`${panelCls} w-80`} role="menu">
-                {WAT_PAST.map((item, i) => (
-                  <div key={item.href}>
-                    {i === WAT_PAST_DIVIDER_BEFORE && <div className="my-1 mx-4 border-t border-primary-700" aria-hidden />}
-                    <Link href={item.href} role="menuitem" onClick={closeAll} className="block px-4 py-2.5 hover:bg-primary-700 transition-colors group">
-                      <span className="block text-sm font-medium text-white">{item.label}</span>
-                      {item.beschrijving && <span className="block text-xs text-primary-400 mt-0.5">{item.beschrijving}</span>}
-                    </Link>
-                  </div>
-                ))}
+              <div className={panelWrap}>
+                <div className={`${panelCard} w-80`} role="menu">
+                  {WAT_PAST.map((item, i) => (
+                    <div key={item.href}>
+                      {i === WAT_PAST_DIVIDER_BEFORE && <div className="my-1 mx-4 border-t border-primary-700" aria-hidden />}
+                      <Link href={item.href} role="menuitem" onClick={closeAll} className="block px-4 py-2.5 hover:bg-primary-700 transition-colors group">
+                        <span className="block text-sm font-medium text-white">{item.label}</span>
+                        {item.beschrijving && <span className="block text-xs text-primary-400 mt-0.5">{item.beschrijving}</span>}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -162,11 +170,13 @@ export function SiteHeader() {
               <span className={`transition-transform ${desktopOpen === "over" ? "rotate-180" : ""}`}><ChevronDown /></span>
             </button>
             {desktopOpen === "over" && (
-              <div className={`${panelCls} w-44`} role="menu">
-                <Link href="/waarom-benji" role="menuitem" onClick={closeAll} className={itemCls}>Waarom Benji</Link>
-                <Link href="/over-ien" role="menuitem" onClick={closeAll} className={itemCls}>Over Ien</Link>
-                <ErvaringenTrigger className={`${itemCls} w-full text-left`}>Ervaringen</ErvaringenTrigger>
-                <Link href="/contact" role="menuitem" onClick={closeAll} className={itemCls}>Contact</Link>
+              <div className={panelWrap}>
+                <div className={`${panelCard} w-44`} role="menu">
+                  <Link href="/waarom-benji" role="menuitem" onClick={closeAll} className={itemCls}>Waarom Benji</Link>
+                  <Link href="/over-ien" role="menuitem" onClick={closeAll} className={itemCls}>Over Ien</Link>
+                  <ErvaringenTrigger className={`${itemCls} w-full text-left`}>Ervaringen</ErvaringenTrigger>
+                  <Link href="/contact" role="menuitem" onClick={closeAll} className={itemCls}>Contact</Link>
+                </div>
               </div>
             )}
           </div>
