@@ -195,6 +195,7 @@ export const BLOCK_SCHEMAS: Record<string, Field[]> = {
   ditkrijgje: [
     { key: "eyebrow", label: "Label", kind: "text" },
     { key: "titel", label: "Titel", kind: "text" },
+    { key: "lead", label: "Inleiding (optioneel)", kind: "textarea", rows: 2 },
     {
       key: "items", label: "Items", kind: "objectList", itemLabel: "Item",
       fields: [

@@ -423,6 +423,7 @@ function renderBlock(b: Block, key: string, href: (u?: string) => string) {
         <div className="wrap">
           {b.eyebrow && <p className="eyebrow">{b.eyebrow}</p>}
           {b.titel && <h2 className="sec-h">{b.titel}</h2>}
+          {b.lead && <p className="lead"><Rich text={b.lead} /></p>}
           <ul className="incl">
             {(b.items || []).map((it: any, i: number) => (
               <li key={i}>

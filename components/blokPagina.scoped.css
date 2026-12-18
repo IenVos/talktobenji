@@ -29,7 +29,7 @@
   .bpg a{color:var(--accent-strong);text-decoration:underline;text-underline-offset:2px}
   .bpg a:hover{color:var(--accent)}
   .bpg .band a,.bpg .final a{color:#fff}
-  .bpg p,.bpg li,.bpg figcaption,.bpg .lead,.bpg .st-b,.bpg .in-b{text-wrap:pretty}
+  .bpg p,.bpg li,.bpg figcaption,.bpg .lead,.bpg .st-b,.bpg .in-b{text-wrap:balance}
   /* Enter in een tekstveld = regelafbreking; dubbele Enter = alinea-ruimte. */
   .bpg p,.bpg li,.bpg blockquote{white-space:pre-line}
 
@@ -306,7 +306,7 @@
   .bpg .ehm-check::before{content:"\2713";color:var(--accent);font-weight:700;flex-shrink:0;line-height:1.5}
 
   .bpg /* Sectie-afbeelding + quote-portret */
-  .bpg .sec-img{margin:1.7rem auto 0;max-width:100%}
+  .bpg .sec-img{margin:2.9rem auto 0;max-width:100%}
   .bpg .sec-img img{width:100%;max-width:100%;height:auto;display:block;border-radius:16px;
     border:1px solid var(--line);box-shadow:0 16px 40px -30px rgba(38,48,42,.5)}
   .bpg .q-cite{display:flex;align-items:center;gap:.6rem;margin-top:.7rem}
