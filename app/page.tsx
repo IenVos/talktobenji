@@ -357,9 +357,9 @@ export default async function HomePage() {
       </section>
 
       {/* Herkenning: het moeilijkste moment */}
-      <section className="bg-white">
-        <div className="max-w-2xl mx-auto px-6 pt-14 sm:pt-16 pb-2">
-          <div className="border border-primary-100 rounded-2xl px-6 py-10 sm:px-10 sm:py-12 text-center">
+      <section className="bg-primary-50">
+        <div className="max-w-2xl mx-auto px-6 py-16 sm:py-20">
+          <div className="bg-white rounded-2xl shadow-sm px-6 py-10 sm:px-10 sm:py-12 text-center">
             <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 mb-6 text-balance">
               {c.herkTitel}
             </h2>
@@ -375,7 +375,7 @@ export default async function HomePage() {
 
       {/* Zo werkt een gesprek met Benji */}
       <section className="bg-primary-50">
-        <div className="max-w-5xl mx-auto px-6 py-12 sm:py-14">
+        <div className="max-w-5xl mx-auto px-6 py-16 sm:py-20">
         <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 text-center mb-3 text-balance">
           {c.stappenTitel}
         </h2>
@@ -414,8 +414,9 @@ export default async function HomePage() {
       </section>
 
       {/* Oplossing: maar het is toch maar AI? */}
-      <section className="max-w-2xl mx-auto px-6 pt-8 pb-12 sm:pb-14">
-        <div className="bg-primary-50 border border-primary-100 rounded-2xl p-7 sm:p-9">
+      <section className="bg-primary-50">
+        <div className="max-w-2xl mx-auto px-6 py-16 sm:py-20">
+          <div className="bg-white rounded-2xl shadow-sm p-7 sm:p-9">
           <h2 className="text-xl sm:text-2xl font-bold text-primary-900 mb-4 text-balance">
             {c.aiTitel}
           </h2>
@@ -424,19 +425,20 @@ export default async function HomePage() {
             <p>Benji is er voor de momenten ertussenin, en helpt je weer richting <Link href="/talk-to-people" className="font-medium text-primary-700 underline underline-offset-2 hover:text-primary-900 transition-colors">de mensen om je heen</Link> wanneer jij zover bent.</p>
           </div>
           <p className="mt-4 text-xs text-primary-400">Benji is geen therapeut en vervangt geen professionele hulp.</p>
+          </div>
         </div>
       </section>
 
       {/* Ervaringen */}
-      <section className="bg-white border-y border-primary-100">
-        <div className="max-w-5xl mx-auto px-6 py-14 sm:py-16">
+      <section className="bg-primary-50">
+        <div className="max-w-5xl mx-auto px-6 py-16 sm:py-20">
           <h2 className="text-xl sm:text-2xl font-bold text-primary-900 text-center mb-8">
             Wat anderen zeggen
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {ervaringen.slice(0, 3).map((e) => (
-              <div key={e.naam + e.tekst.slice(0, 20)} className="bg-white rounded-xl border border-gray-100 flex flex-col p-5">
+              <div key={e.naam + e.tekst.slice(0, 20)} className="bg-white rounded-xl shadow-sm flex flex-col p-5">
                 <svg viewBox="0 0 24 24" className="w-5 h-5 text-primary-200 mb-2 flex-shrink-0" fill="currentColor">
                   <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
                 </svg>
@@ -454,8 +456,8 @@ export default async function HomePage() {
       </section>
 
       {/* Over Benji / Ien */}
-      <section className="bg-white border-b border-primary-100">
-        <div className="max-w-2xl mx-auto px-6 py-14">
+      <section className="bg-primary-50">
+        <div className="max-w-2xl mx-auto px-6 py-16 sm:py-20">
           <div className="flex flex-col items-center mb-6 text-center">
             <div className="w-20 h-20 rounded-2xl overflow-hidden mb-3">
               <Image
@@ -483,7 +485,8 @@ export default async function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section className="max-w-3xl mx-auto px-6 py-16 sm:py-20">
+      <section className="bg-primary-50">
+        <div className="max-w-3xl mx-auto px-6 py-16 sm:py-20">
         <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 text-center mb-2 text-balance">
           Veelgestelde vragen over Benji
         </h2>
@@ -528,11 +531,12 @@ export default async function HomePage() {
             </details>
           ))}
         </div>
+        </div>
       </section>
 
       {/* Tweede CTA */}
-      <section className="bg-primary-50 border-y border-primary-100">
-        <div className="max-w-4xl mx-auto px-6 py-16 text-center">
+      <section className="bg-primary-50">
+        <div className="max-w-4xl mx-auto px-6 py-16 sm:py-20 text-center">
           <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 mb-4 text-balance">
             {c.ctaTitel}
           </h2>
@@ -548,8 +552,8 @@ export default async function HomePage() {
       </section>
 
       {/* Lezen over je onderwerp: de themapagina's */}
-      <section className="bg-white border-t border-primary-100">
-        <div className="max-w-5xl mx-auto px-6 py-14 sm:py-16">
+      <section className="bg-primary-50">
+        <div className="max-w-5xl mx-auto px-6 py-16 sm:py-20">
           <h2 className="text-lg sm:text-xl font-semibold text-primary-900 text-center mb-2 text-balance">
             Lezen over je onderwerp
           </h2>
@@ -561,7 +565,7 @@ export default async function HomePage() {
               <Link
                 key={t.href}
                 href={t.href}
-                className="group flex flex-col bg-primary-50 border border-primary-100 rounded-2xl p-5 hover:bg-white hover:border-primary-300 hover:shadow-sm transition-all"
+                className="group flex flex-col bg-white border border-primary-100 rounded-2xl p-5 hover:border-primary-300 hover:shadow-md transition-all"
               >
                 <h3 className="text-sm font-semibold text-primary-900 mb-1.5 text-balance group-hover:text-primary-700 transition-colors">
                   {t.titel}
@@ -579,8 +583,8 @@ export default async function HomePage() {
       </section>
 
       {/* Socials */}
-      <section className="bg-white border-b border-primary-100">
-        <div className="max-w-2xl mx-auto px-6 pb-10 pt-6 text-center">
+      <section className="bg-primary-50">
+        <div className="max-w-2xl mx-auto px-6 pb-12 pt-4 text-center">
           <div className="flex items-center justify-center gap-5">
             <a
               href="https://www.instagram.com/talkto_benji/"
