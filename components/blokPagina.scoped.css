@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Figtree:wght@400;500;600;700&display=swap');
 .bpg{--ground:#eaeee6; --paper:#f3f6ef; --surface:#ffffff;
-    --ink:#26302a; --ink-soft:#4c584f; --muted:#7b877d;
+    --ink:#26302a; --ink-soft:#475569; --muted:#5b6b85;
     --accent:#4a7c59; --accent-strong:#3a6147; --accent-wash:#dfeadd;
     --amber:#F0B429; --amber-strong:#c88a12; --amber-wash:#fdf4d9;
     --leaf:#6fbf8a; --leaf-ink:#1c4531;
@@ -68,12 +68,9 @@
     border-top:1px solid var(--line);max-width:38rem}
   .bpg .facts b{color:var(--accent-strong);font-weight:600}
 
-  .bpg /* Inner-voice quotes */
-  .voices{list-style:none;margin:1.7rem 0 1.4rem;padding:0;display:flex;flex-direction:column;gap:.85rem}
-  .bpg .voices li{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
-    border-radius:0 12px 12px 0;padding:.95rem 1.2rem;color:var(--ink);font-size:1.06rem;font-style:italic;font-family:var(--serif)}
-  .bpg .voices li::before{content:"\201C";color:var(--muted);margin-right:.12rem}
-  .bpg .voices li::after{content:"\201D";color:var(--muted);margin-left:.08rem}
+  .bpg /* Herkenningsregels: gewone tekst, geen kaders of aanhalingstekens */
+  .voices{list-style:none;margin:1.5rem 0 1.4rem;padding:0;display:flex;flex-direction:column;gap:.7rem}
+  .bpg .voices li{color:var(--ink-soft);font-size:1.07rem;line-height:1.6}
   .bpg .pull{font-family:var(--serif);font-size:1.28rem;line-height:1.45;color:var(--ink);margin-top:1.5rem;font-style:italic}
   .bpg .pull b{color:var(--amber);font-weight:600;font-style:normal}
 
@@ -289,7 +286,9 @@
   .bpg .faq-item[open] .faq-q::after{content:"\2013"}
   .bpg .faq-a{padding:0 1.3rem 1.15rem;color:var(--ink-soft);font-size:1rem;line-height:1.66;white-space:pre-line}
 
-  .bpg footer{text-align:center;color:var(--muted);font-size:.82rem;padding:2rem 0 3rem}
+  .bpg .hulplijn{text-align:center;color:var(--ink-soft);font-size:.9rem;line-height:1.6;max-width:38rem;margin:0 auto;padding:2.4rem 1.3rem 0}
+  .bpg .hulplijn a{color:var(--accent-strong)}
+  .bpg footer{text-align:center;color:var(--muted);font-size:.9rem;padding:1.4rem 0 3rem}
 
   @media (max-width:560px){ .bpg section{padding:2.7rem 0} .bpg .offer{padding:1.7rem 1.4rem} }
   @media (prefers-reduced-motion:reduce){.bpg *{transition:none!important}}
