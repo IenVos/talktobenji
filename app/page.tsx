@@ -363,7 +363,7 @@ export default async function HomePage() {
             <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 mb-6 text-balance">
               {c.herkTitel}
             </h2>
-            <div className="space-y-4 text-[15px] sm:text-base text-primary-600 leading-relaxed text-pretty">
+            <div className="space-y-4 text-[15px] sm:text-base text-[#475569] leading-relaxed text-pretty">
               {metAlineas(c.herkTekst)}
             </div>
             <p className="mt-6 text-base font-semibold text-primary-900">
@@ -379,7 +379,7 @@ export default async function HomePage() {
         <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 text-center mb-3 text-balance">
           {c.stappenTitel}
         </h2>
-        <p className="text-primary-500 text-center text-sm mb-8 text-balance">
+        <p className="text-[#5B6B85] text-center text-sm mb-8 text-balance">
           Geen formulieren, geen intake. Gewoon beginnen.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -393,7 +393,7 @@ export default async function HomePage() {
                 {s.stap}
               </div>
               <h3 className="text-base font-semibold text-primary-900 mb-2">{s.titel}</h3>
-              <p className="text-sm text-primary-600 leading-relaxed text-pretty flex-1">{s.tekst}</p>
+              <p className="text-sm text-[#475569] leading-relaxed text-pretty flex-1">{s.tekst}</p>
               {s.cta && s.url && (
                 <Link href={s.url} className="inline-flex items-center gap-1 mt-3 text-sm font-medium hover:opacity-80 transition-opacity" style={{ color: "#7ec8e3" }}>
                   {s.cta}<IconArrow />
@@ -402,7 +402,7 @@ export default async function HomePage() {
             </div>
           ))}
         </div>
-        <p className="mt-8 text-center text-sm font-medium text-primary-700">
+        <p className="mt-8 text-center text-sm font-medium text-[#475569]">
           Geen afspraak. Geen wachttijd. Geen oordeel.
         </p>
         <div className="mt-6 flex justify-center">
@@ -420,11 +420,11 @@ export default async function HomePage() {
           <h2 className="text-xl sm:text-2xl font-bold text-primary-900 mb-4 text-balance">
             {c.aiTitel}
           </h2>
-          <div className="space-y-4 text-sm sm:text-[15px] text-primary-700 leading-relaxed text-pretty">
+          <div className="space-y-4 text-sm sm:text-[15px] text-[#475569] leading-relaxed text-pretty">
             {metAlineas(c.aiTekst)}
-            <p>Benji is er voor de momenten ertussenin, en helpt je weer richting <Link href="/talk-to-people" className="font-medium text-primary-700 underline underline-offset-2 hover:text-primary-900 transition-colors">de mensen om je heen</Link> wanneer jij zover bent.</p>
+            <p>Benji is er voor de momenten ertussenin, en helpt je weer richting <Link href="/talk-to-people" className="font-medium text-[#475569] underline underline-offset-2 hover:text-primary-900 transition-colors">de mensen om je heen</Link> wanneer jij zover bent.</p>
           </div>
-          <p className="mt-4 text-xs text-primary-400">Benji is geen therapeut en vervangt geen professionele hulp.</p>
+          <p className="mt-4 text-sm text-[#5B6B85]">Benji is geen therapeut en vervangt geen professionele hulp.</p>
           </div>
         </div>
       </section>
@@ -442,14 +442,14 @@ export default async function HomePage() {
                 <svg viewBox="0 0 24 24" className="w-5 h-5 text-primary-200 mb-2 flex-shrink-0" fill="currentColor">
                   <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
                 </svg>
-                <p className="text-sm leading-relaxed italic mb-3 flex-1 text-balance text-primary-700">
+                <p className="text-sm leading-relaxed italic mb-3 flex-1 text-balance text-[#475569]">
                   {e.tekst}
                 </p>
-                <p className="text-xs font-medium text-primary-400">{e.naam}</p>
+                <p className="text-sm font-medium text-[#5B6B85]">{e.naam}</p>
               </div>
             ))}
           </div>
-          <p className="mt-6 text-xs text-center max-w-lg mx-auto text-balance" style={{ color: "#b0b8c8" }}>
+          <p className="mt-6 text-sm text-center max-w-lg mx-auto text-balance" style={{ color: "#5B6B85" }}>
             Vanwege privacy gebruiken we geen volledige naam of foto, maar we zijn oprecht blij dat deze mensen hun ervaring met Benji willen delen.
           </p>
         </div>
@@ -468,15 +468,15 @@ export default async function HomePage() {
                 className="object-cover w-full h-full"
               />
             </div>
-            <p className="text-xs font-semibold text-primary-900">Ien</p>
-            <p className="text-xs text-primary-400">Founder Talk To Benji</p>
+            <p className="text-sm font-semibold text-primary-900">Ien</p>
+            <p className="text-sm text-[#5B6B85]">Founder Talk To Benji</p>
           </div>
 
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary-400 mb-2 text-center">Over Benji</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-[#5B6B85] mb-2 text-center">Over Benji</p>
           <h2 className="text-xl sm:text-2xl font-bold text-primary-900 mb-5 text-balance text-center">
             {c.overTitle}
           </h2>
-          <div className="space-y-4 text-sm text-primary-700 leading-relaxed text-left">
+          <div className="space-y-4 text-sm text-[#475569] leading-relaxed text-left">
             {c.overP1 && <p>{c.overP1}</p>}
             {c.overP2 && <p>{c.overP2}</p>}
             {c.overP3 && <p>{c.overP3}</p>}
@@ -490,7 +490,7 @@ export default async function HomePage() {
         <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 text-center mb-2 text-balance">
           Veelgestelde vragen over Benji
         </h2>
-        <p className="text-primary-500 text-center mb-10 text-sm">
+        <p className="text-[#5B6B85] text-center mb-10 text-sm">
           Goed om te weten voordat je begint.
         </p>
 
@@ -504,12 +504,12 @@ export default async function HomePage() {
                 <span className="text-sm sm:text-base font-semibold text-primary-900 text-balance pr-2">
                   {item.vraag}
                 </span>
-                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center text-lg font-light leading-none group-open:rotate-45 transition-transform">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary-100 text-[#475569] flex items-center justify-center text-lg font-light leading-none group-open:rotate-45 transition-transform">
                   +
                 </span>
               </summary>
               <div className="px-6 pb-5 pt-1 space-y-2">
-                <div className="text-sm text-primary-600 leading-relaxed space-y-2">
+                <div className="text-sm text-[#475569] leading-relaxed space-y-2">
                   {item.antwoord.split("\n\n").map((para, pi) => (
                     <p key={pi}>
                       {para.split("\n").map((line, li, arr) => (
@@ -521,7 +521,7 @@ export default async function HomePage() {
                 {item.link && (
                   <Link
                     href={item.link.href}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-primary-700 hover:text-primary-900 transition-colors"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-[#475569] hover:text-primary-900 transition-colors"
                   >
                     {item.link.tekst}
                     <IconArrow />
@@ -540,7 +540,7 @@ export default async function HomePage() {
           <h2 className="text-2xl sm:text-3xl font-bold text-primary-900 mb-4 text-balance">
             {c.ctaTitel}
           </h2>
-          <p className="text-primary-600 mb-8 max-w-sm mx-auto text-balance">
+          <p className="text-[#475569] mb-8 max-w-sm mx-auto text-balance">
             {c.ctaTekst}
           </p>
           <div className="flex justify-center">
@@ -557,7 +557,7 @@ export default async function HomePage() {
           <h2 className="text-lg sm:text-xl font-semibold text-primary-900 text-center mb-2 text-balance">
             Lezen over je onderwerp
           </h2>
-          <p className="text-sm text-primary-500 text-center mb-8 max-w-md mx-auto text-balance">
+          <p className="text-sm text-[#5B6B85] text-center mb-8 max-w-md mx-auto text-balance">
             Op je eigen tempo, wanneer je er klaar voor bent.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -567,13 +567,13 @@ export default async function HomePage() {
                 href={t.href}
                 className="group flex flex-col bg-white border border-primary-100 rounded-2xl p-5 hover:border-primary-300 hover:shadow-md transition-all"
               >
-                <h3 className="text-sm font-semibold text-primary-900 mb-1.5 text-balance group-hover:text-primary-700 transition-colors">
+                <h3 className="text-sm font-semibold text-primary-900 mb-1.5 text-balance group-hover:text-[#475569] transition-colors">
                   {t.titel}
                 </h3>
-                <p className="text-xs text-primary-500 leading-relaxed flex-1 text-balance">
+                <p className="text-sm text-[#5B6B85] leading-relaxed flex-1 text-balance">
                   {t.tekst}
                 </p>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary-700 group-hover:gap-2 transition-all">
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-[#475569] group-hover:gap-2 transition-all">
                   Lees meer<IconArrow />
                 </span>
               </Link>
@@ -591,7 +591,7 @@ export default async function HomePage() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Volg Talk To Benji op Instagram"
-              className="text-primary-700 hover:text-primary-900 transition-colors"
+              className="text-[#475569] hover:text-primary-900 transition-colors"
             >
               <Instagram size={22} />
             </a>
@@ -600,7 +600,7 @@ export default async function HomePage() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Volg Talk To Benji op Facebook"
-              className="text-primary-700 hover:text-primary-900 transition-colors"
+              className="text-[#475569] hover:text-primary-900 transition-colors"
             >
               <Facebook size={22} />
             </a>

@@ -125,7 +125,7 @@ export function SiteHeader() {
             {desktopOpen === "voor" && (
               <div className={panelWrap}>
                 <div className={`${panelCard} w-64`} role="menu">
-                  <div className="px-4 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary-400">{VOOR_JOU_KOP}</div>
+                  <div className="px-4 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary-200">{VOOR_JOU_KOP}</div>
                   {VOOR_JOU.map((item, i) => (
                     <div key={item.href}>
                       {i === VOOR_JOU_DIVIDER_BEFORE && <div className="my-1 mx-4 border-t border-primary-700" aria-hidden />}
@@ -151,7 +151,7 @@ export function SiteHeader() {
                       {i === WAT_PAST_DIVIDER_BEFORE && <div className="my-1 mx-4 border-t border-primary-700" aria-hidden />}
                       <Link href={item.href} role="menuitem" onClick={closeAll} className="block px-4 py-2.5 hover:bg-primary-700 transition-colors group">
                         <span className="block text-sm font-medium text-white">{item.label}</span>
-                        {item.beschrijving && <span className="block text-xs text-primary-400 mt-0.5">{item.beschrijving}</span>}
+                        {item.beschrijving && <span className="block text-xs text-primary-200 mt-0.5">{item.beschrijving}</span>}
                       </Link>
                     </div>
                   ))}
@@ -208,7 +208,7 @@ export function SiteHeader() {
             </button>
             {mobileSection === "voor" && (
               <div className="ml-3 mt-0.5 border-l border-primary-700 pl-3">
-                <div className="py-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary-400">{VOOR_JOU_KOP}</div>
+                <div className="py-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary-200">{VOOR_JOU_KOP}</div>
                 {VOOR_JOU.map((item, i) => (
                   <div key={item.href}>
                     {i === VOOR_JOU_DIVIDER_BEFORE && <div className="my-1.5 border-t border-primary-700" aria-hidden />}
@@ -232,7 +232,7 @@ export function SiteHeader() {
                     {i === WAT_PAST_DIVIDER_BEFORE && <div className="my-1.5 border-t border-primary-700" aria-hidden />}
                     <Link href={item.href} onClick={closeAll} className="block py-2">
                       <span className="block text-sm font-medium text-white">{item.label}</span>
-                      {item.beschrijving && <span className="block text-xs text-primary-400 mt-0.5">{item.beschrijving}</span>}
+                      {item.beschrijving && <span className="block text-xs text-primary-200 mt-0.5">{item.beschrijving}</span>}
                     </Link>
                   </div>
                 ))}

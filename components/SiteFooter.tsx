@@ -11,7 +11,7 @@ export function SiteFooter({ variant, compact }: { variant?: "light" | "dark"; c
   return (
     <footer className={`bg-primary-900 px-4 text-center ${compact ? "py-3" : "py-8"}`}>
       {!compact && (
-        <p className="text-[11px] text-white/50 mb-4 max-w-xl mx-auto leading-relaxed">
+        <p className="text-sm text-[#E2E8F0] mb-4 max-w-xl mx-auto leading-relaxed">
           Zit je in een crisis of denk je aan zelfmoord? Bel 113 Zelfmoordpreventie:{" "}
           <a href="tel:08000113" className="underline underline-offset-2 hover:text-white/80 transition-colors">
             0800-0113
@@ -34,21 +34,21 @@ export function SiteFooter({ variant, compact }: { variant?: "light" | "dark"; c
       <div className="flex items-center justify-center gap-4 flex-wrap">
         {!compact && (
           <>
-            <Link href="/talk-to-people" className="text-xs text-white/50 hover:text-white/80 transition-colors">
+            <Link href="/talk-to-people" className="text-xs text-white/70 hover:text-white/80 transition-colors">
               Talk To People
             </Link>
-            <Link href="/blog" className="text-xs text-white/50 hover:text-white/80 transition-colors">
+            <Link href="/blog" className="text-xs text-white/70 hover:text-white/80 transition-colors">
               Blog
             </Link>
-            <Link href="/over-ien" className="text-xs text-white/50 hover:text-white/80 transition-colors">
+            <Link href="/over-ien" className="text-xs text-white/70 hover:text-white/80 transition-colors">
               Over Ien
             </Link>
-            <ErvaringenTrigger className="text-xs text-white/50 hover:text-white/80 transition-colors cursor-pointer">
+            <ErvaringenTrigger className="text-xs text-white/70 hover:text-white/80 transition-colors cursor-pointer">
               Ervaringen
             </ErvaringenTrigger>
           </>
         )}
-        <Link href="/contact" className="text-xs text-white/50 hover:text-white/80 transition-colors">
+        <Link href="/contact" className="text-xs text-white/70 hover:text-white/80 transition-colors">
           Contact
         </Link>
 
@@ -93,7 +93,7 @@ export function SiteFooter({ variant, compact }: { variant?: "light" | "dark"; c
         </div>
       </div>
 
-      {!compact && <p className="text-[10px] text-white/40 mt-1">© Talk To Benji · {new Date().getFullYear()}</p>}
+      {!compact && <p className="text-[10px] text-white/70 mt-1">© Talk To Benji · {new Date().getFullYear()}</p>}
     </footer>
   );
 }
