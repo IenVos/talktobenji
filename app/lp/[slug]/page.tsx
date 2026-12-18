@@ -41,20 +41,28 @@ export default async function LandingPage({ params }: Props) {
   // Nieuw blok-systeem heeft voorrang; valt anders terug op de oude LP.
   const blok = await fetchQuery(api.blokPaginas.getBySlug, { slug: params.slug }).catch(() => null);
   if (blok) {
+    // Zorg voor precies één H1: een hero-blok rendert die zelf (titel1). Heeft de
+    // pagina geen hero, dan een visueel verborgen H1 (SEO) uit de eerste bloktitel.
+    const blocks = (blok.blocks ?? []) as any[];
+    const heeftHeroH1 = blocks.some((b) => b.type === "hero" && b.titel1);
+    const h1Tekst = heeftHeroH1 ? null : (blocks.find((b) => b.titel)?.titel ?? blok.pageTitle);
     return (
-      <BlokPaginaView
-        blocks={blok.blocks}
-        slug={blok.slug}
-        accentKleur={blok.accentKleur}
-        ehPopup={{
-          aan: (blok as any).ehPopupAan,
-          modus: (blok as any).ehPopupModus,
-          tekst: (blok as any).ehPopupTekst,
-          knopTekst: (blok as any).ehPopupKnopTekst,
-          knopUrl: (blok as any).ehPopupKnopUrl,
-          knopKleur: (blok as any).ehPopupKnopKleur,
-        }}
-      />
+      <>
+        {h1Tekst && <h1 className="sr-only">{h1Tekst}</h1>}
+        <BlokPaginaView
+          blocks={blok.blocks}
+          slug={blok.slug}
+          accentKleur={blok.accentKleur}
+          ehPopup={{
+            aan: (blok as any).ehPopupAan,
+            modus: (blok as any).ehPopupModus,
+            tekst: (blok as any).ehPopupTekst,
+            knopTekst: (blok as any).ehPopupKnopTekst,
+            knopUrl: (blok as any).ehPopupKnopUrl,
+            knopKleur: (blok as any).ehPopupKnopKleur,
+          }}
+        />
+      </>
     );
   }
 
