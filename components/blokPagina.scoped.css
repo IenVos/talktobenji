@@ -307,6 +307,9 @@
   .bpg .sec-img{margin:2.9rem auto 0;max-width:100%}
   .bpg .sec-img img{width:100%;max-width:100%;height:auto;display:block;border-radius:16px;
     border:1px solid var(--line);box-shadow:0 16px 40px -30px rgba(38,48,42,.5)}
+  /* Hero-afbeelding: gelijke ruimte boven en onder (tekst -> beeld -> knop) */
+  .bpg .hero .sec-img{margin-top:3rem}
+  .bpg .hero .cta-wrap{margin-top:3rem}
   .bpg .q-cite{display:flex;align-items:center;gap:.6rem;margin-top:.7rem}
   .bpg .q-avatar{width:2.5rem;height:2.5rem;border-radius:50%;object-fit:cover;flex-shrink:0;
     border:1px solid var(--line)}
