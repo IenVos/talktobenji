@@ -699,13 +699,6 @@ export default function BlokPaginaView({
     <div className="bpg" {...(css ? { "data-accent": "" } : {})}>
       {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
       {(blocks || []).map((b, i) => renderBlock(b, b.key || String(i), href))}
-      <p className="hulplijn">
-        Zit je in een crisis of denk je aan zelfmoord? Bel 113 Zelfmoordpreventie:{" "}
-        <a href="tel:08000113">0800-0113</a> (gratis, dag en nacht) of kijk op{" "}
-        <a href="https://www.113.nl" target="_blank" rel="noopener noreferrer">113.nl</a>. In
-        België: Zelfmoordlijn <a href="tel:1813">1813</a>. Bij direct gevaar:{" "}
-        <a href="tel:112">112</a>.
-      </p>
       <footer>
         {footer || "Talk To Benji"}
       </footer>

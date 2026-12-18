@@ -286,9 +286,7 @@
   .bpg .faq-item[open] .faq-q::after{content:"\2013"}
   .bpg .faq-a{padding:0 1.3rem 1.15rem;color:var(--ink-soft);font-size:1rem;line-height:1.66;white-space:pre-line}
 
-  .bpg .hulplijn{text-align:center;color:var(--ink-soft);font-size:.9rem;line-height:1.6;max-width:38rem;margin:0 auto;padding:2.4rem 1.3rem 0}
-  .bpg .hulplijn a{color:var(--accent-strong)}
-  .bpg footer{text-align:center;color:var(--muted);font-size:.9rem;padding:1.4rem 0 3rem}
+  .bpg footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2.6rem 0 3rem}
 
   @media (max-width:560px){ .bpg section{padding:2.7rem 0} .bpg .offer{padding:1.7rem 1.4rem} }
   @media (prefers-reduced-motion:reduce){.bpg *{transition:none!important}}
