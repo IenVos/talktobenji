@@ -412,7 +412,7 @@ function renderBlock(b: Block, key: string, href: (u?: string) => string) {
               </li>
             ))}
           </ol>
-          {b.slot && <p className="lead"><Rich text={b.slot} /></p>}
+          {b.slot && <p className="lead" style={{ marginTop: "1.6rem" }}><Rich text={b.slot} /></p>}
           <SecImg src={b.afbeelding} alt={b.titel || ""} />
         </div>
       </section>
