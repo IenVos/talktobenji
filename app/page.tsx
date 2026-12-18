@@ -4,7 +4,6 @@ import { Instagram, Facebook } from "lucide-react";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { SiteFooter } from "@/components/SiteFooter";
-import { TroostplekBalk } from "@/components/TroostplekBalk";
 import { SiteHeaderConcept } from "./home-concept/SiteHeaderConcept";
 import { FeatureShowcase, type FeatureItem } from "./home-concept/FeatureShowcase";
 import type { Metadata } from "next";
@@ -749,7 +748,6 @@ export default async function HomePage() {
       </section>
 
       <SiteFooter />
-      <TroostplekBalk />
     </div>
   );
 }

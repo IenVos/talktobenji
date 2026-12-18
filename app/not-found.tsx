@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export default function NotFound() {
   return (
@@ -7,7 +7,7 @@ export default function NotFound() {
       {/* Markering voor de bezoekteller: bij een 404 wordt dit bezoek niet gelogd
           (PageViewTracker kijkt of dit element in de DOM staat). */}
       <span id="ttb-404" hidden aria-hidden="true" />
-      <HeaderBar />
+      <SiteHeader />
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-12 text-center">
         <h1 className="text-2xl font-semibold text-gray-900 mb-2">Pagina niet gevonden</h1>
         <p className="text-gray-600 mb-6">De pagina die je zoekt bestaat niet of is verplaatst.</p>

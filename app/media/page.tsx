@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
 const CANONICAL = "https://www.talktobenji.com/media";
@@ -51,7 +51,7 @@ const PERS_ITEMS: PersItem[] = [
 export default function MediaPage() {
   return (
     <div className="min-h-screen bg-stone-50">
-      <HeaderBar />
+      <SiteHeader />
 
       <div className="max-w-3xl mx-auto px-4 py-12">
         <div className="mb-8">

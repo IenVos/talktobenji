@@ -2,7 +2,7 @@ import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 import { AuthorCard } from "@/components/blog/AuthorCard";
 import { CtaBlockB } from "@/components/blog/CtaBlock";
 import { BenjiTeaserReflectie, BenjiTeaserNacht, BenjiTeaserLanding, BenjiTeaserHerinnering, BenjiTeaserEmotie, BenjiTeaserCheckin, BenjiTeaserMemories, BenjiTeaserCustom } from "@/components/blog/BenjiTeaser";
@@ -261,7 +261,7 @@ export default async function BlogPostPreviewPage({ params, searchParams }: Prop
 
   return (
     <div className="min-h-screen bg-stone-50">
-      <HeaderBar />
+      <SiteHeader />
       <div className="bg-amber-400 text-amber-900 text-sm font-medium text-center py-2 px-4">
         ⚠️ Voorbeeldmodus — {(post as any).isLive ? "dit artikel is live" : "dit artikel is nog niet live"}
       </div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export const revalidate = 60;
 
@@ -42,7 +42,7 @@ export default async function AlgemeneVoorwaardenPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <HeaderBar />
+      <SiteHeader />
       <main className="max-w-2xl mx-auto px-4 py-8 text-gray-700 text-sm leading-relaxed space-y-6">
         <h1 className="text-2xl font-semibold text-gray-900">Algemene voorwaarden</h1>
 

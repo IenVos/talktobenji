@@ -10,7 +10,7 @@ import {
   Anchor, Wind, Sparkles, Flame, Music, Compass, Cloud, MessageCircle,
   Flower2, Coffee, Umbrella, Bird, type LucideIcon,
 } from "lucide-react";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   pencil: Pencil, waves: Waves, bookOpen: BookOpen, heart: Heart,
@@ -49,7 +49,7 @@ export default function VoorJouPage() {
 
       <div style={{ position: "relative", zIndex: 1, flex: 1 }}>
 
-        <HeaderBar />
+        <SiteHeader />
 
         {/* Header */}
         <section className="px-5 pt-8 pb-6 text-center">

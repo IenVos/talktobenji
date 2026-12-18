@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
 const CANONICAL = "https://www.talktobenji.com/over-ien";
@@ -35,7 +35,7 @@ const personSchema = {
 export default function OverIenPage() {
   return (
     <div className="min-h-screen bg-stone-50">
-      <HeaderBar />
+      <SiteHeader />
 
       <script
         type="application/ld+json"

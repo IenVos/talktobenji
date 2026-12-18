@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 import { CheckCircle, Send } from "lucide-react";
 
 export default function ContactPage() {
@@ -46,7 +46,7 @@ export default function ContactPage() {
         backgroundRepeat: "no-repeat",
       }}
     >
-      <HeaderBar />
+      <SiteHeader />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="max-w-md w-full space-y-6">

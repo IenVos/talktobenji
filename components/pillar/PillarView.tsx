@@ -3,7 +3,7 @@ import { CtaBlockA } from "@/components/blog/CtaBlock";
 import { AuthorCard } from "@/components/blog/AuthorCard";
 import { BenjiTeaserReflectie, BenjiTeaserNacht, BenjiTeaserLanding, BenjiTeaserHerinnering, BenjiTeaserEmotie, BenjiTeaserCheckin, BenjiTeaserMemories } from "@/components/blog/BenjiTeaser";
 import { SiteFooter } from "@/components/SiteFooter";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 
 // Gedeeld pillar-template. Wordt gebruikt door /thema/[slug] én /waarom-benji, zodat
 // beide er identiek uitzien. De canonieke URL verschilt per pagina (canonicalUrl-prop).
@@ -286,7 +286,7 @@ export default function PillarView({ pillar, articles, ctaData, ctaMap, anchorDa
 
   return (
     <div className="min-h-screen bg-stone-50">
-      <HeaderBar />
+      <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pillarSchema) }} />
       {faqSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />

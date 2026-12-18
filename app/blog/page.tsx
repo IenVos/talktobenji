@@ -2,7 +2,7 @@ import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export default async function BlogOverviewPage() {
 
   return (
     <div className="min-h-screen bg-stone-50 flex flex-col">
-      <HeaderBar />
+      <SiteHeader />
       <div className="max-w-6xl mx-auto px-4 py-12 flex-1">
         <div className="mb-10 text-center">
           <h1 className="text-3xl sm:text-4xl font-bold text-stone-800 mb-3">Samen Omgaan met Verdriet en Pijn</h1>

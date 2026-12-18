@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 import { ScrollToTop } from "@/components/ScrollToTop";
 
 export const revalidate = 60;
@@ -58,7 +58,7 @@ export default async function WatKostBenjiPage() {
       }}
     >
       <ScrollToTop />
-      <HeaderBar />
+      <SiteHeader />
 
       <main className="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-gray-700 text-sm sm:text-base leading-relaxed">
         <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#9a8168] uppercase mb-3">

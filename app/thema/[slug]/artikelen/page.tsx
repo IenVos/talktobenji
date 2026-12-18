@@ -3,7 +3,7 @@ import { api } from "@/convex/_generated/api";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const revalidate = 60;
@@ -39,7 +39,7 @@ export default async function PillarArtikelenPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-stone-50 flex flex-col">
-      <HeaderBar />
+      <SiteHeader />
       <div className="max-w-6xl mx-auto px-4 py-12 flex-1 w-full">
 
         {/* Breadcrumb */}

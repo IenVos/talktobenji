@@ -3,13 +3,12 @@ import { api } from "@/convex/_generated/api";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { HeaderBar } from "@/components/chat/HeaderBar";
+import { SiteHeader } from "@/components/SiteHeader";
 import { AuthorCard } from "@/components/blog/AuthorCard";
 import { CtaBlockA, CtaBlockB } from "@/components/blog/CtaBlock";
 import { BenjiTeaserReflectie, BenjiTeaserNacht, BenjiTeaserLanding, BenjiTeaserHerinnering, BenjiTeaserEmotie, BenjiTeaserCheckin, BenjiTeaserMemories, BenjiTeaserCustom } from "@/components/blog/BenjiTeaser";
 import { ErZijnBlock } from "@/components/blog/ErZijnBlock";
 import { SiteFooter } from "@/components/SiteFooter";
-import { TroostplekBalk } from "@/components/TroostplekBalk";
 
 export const revalidate = 60;
 
@@ -406,7 +405,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
 
   return (
     <div className="min-h-screen bg-stone-50">
-      <HeaderBar />
+      <SiteHeader />
       {isPreview && (
         <div className="bg-amber-400 text-amber-900 text-sm font-medium text-center py-2 px-4">
           ⚠️ Voorbeeldmodus — dit artikel is nog niet live
@@ -623,9 +622,6 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       </div>
 
       <SiteFooter variant="dark" />
-      {(post.pillarSlug === "verlies-van-een-huisdier" || post.pillarSlug === "rouw-en-verdriet") && (
-        <TroostplekBalk />
-      )}
     </div>
   );
 }
