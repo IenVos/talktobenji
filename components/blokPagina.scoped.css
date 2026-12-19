@@ -214,7 +214,7 @@
     border-radius:18px;object-fit:cover;margin:0 auto 1.5rem 0;box-shadow:0 14px 30px -18px rgba(38,48,42,.45)}
   .bpg .ien-head .eyebrow{margin-bottom:.45rem}
   .bpg .ien-head h2{margin:0}
-  .bpg .ien-intro{display:flex;align-items:center;gap:1.1rem}
+  .bpg .ien-intro{display:flex;align-items:center;gap:1.1rem;margin-bottom:1rem}
   .bpg .ien-intro .ien-avatar{flex:0 0 auto;width:3.6rem;height:3.6rem;border-radius:50%;object-fit:cover;
     border:3px solid var(--surface);box-shadow:0 6px 18px -8px rgba(38,48,42,.4)}
   .bpg .ien-intro .lead{margin:0}
