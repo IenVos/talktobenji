@@ -15,8 +15,8 @@ import Image from "next/image";
 const KLEUR = {
   bg: "#fdf9f4",
   titel: "#3d3530",
-  tekst: "#6b6460",
-  zacht: "#a09890",
+  tekst: "#475569",
+  zacht: "#5B6B85",
   accent: "#6d84a8",
   kaart: "#ffffff",
   rand: "#e8e0d8",

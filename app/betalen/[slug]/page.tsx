@@ -259,7 +259,7 @@ function CheckoutForm({
           );
         })()}
         {vatLine && (
-          <div className="flex items-center justify-between gap-2 text-xs text-stone-400">
+          <div className="flex items-center justify-between gap-2 text-sm text-[#5B6B85]">
             <span>{vatLine}</span>
             {vatAmountInCents != null && (
               <span className="flex-shrink-0">
@@ -323,21 +323,22 @@ function CheckoutForm({
           Leeg quote-veld = geen quote (geen standaardzin). */}
       <div className="rounded-2xl border border-stone-200 p-4 space-y-4">
         {quoteText?.trim() && (
-          <p className="text-balance text-center text-base font-semibold italic text-primary-700 leading-snug px-2">
-            &ldquo;{quoteText.trim()}&rdquo;
+          <p className="text-balance text-center text-base font-semibold text-primary-700 leading-snug px-2">
+            {quoteText.trim()}
           </p>
         )}
 
         <button
           type="submit"
           disabled={submitting || !stripe || !elements}
-          className="w-full py-4 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed text-base"
+          className={`w-full py-4 font-bold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed text-base ${toonAkkoord && !termsAccepted ? "opacity-60" : ""}`}
+          style={{ backgroundColor: "#F0B429", color: "#38465E" }}
         >
           {submitting ? "Bezig met betalen…" : (buttonText || "Betalen")}
         </button>
         {/* Leeg trust-veld = geen zin onder de knop (geen standaardzin). */}
         {trustText?.trim() && (
-          <p className="text-center text-sm text-stone-600 -mt-1">
+          <p className="text-center text-sm text-[#5B6B85] -mt-1">
             {trustText.trim()
               .split(/(?<=[.?!])\s+/)
               .map((zin, i) => <span key={i} className="block">{zin}</span>)}
@@ -350,12 +351,12 @@ function CheckoutForm({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 pt-1 text-stone-400">
+      <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 pt-1 text-[#5B6B85]">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3" aria-hidden="true">
           <rect x="3" y="11" width="18" height="11" rx="2" />
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
         </svg>
-        <span className="text-xs font-medium">Je betaling is volledig beveiligd door</span>
+        <span className="text-sm font-medium">Je betaling is volledig beveiligd door</span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/stripe-wordmark.svg" alt="Stripe" className="h-[18px] w-auto" />
       </div>
@@ -796,6 +797,9 @@ export default function BetalenPage() {
           className={inputClass}
           required
         />
+        {(product as any)?.subscriptionType === "niet_alleen" && (
+          <p className="mt-1.5 text-sm text-[#5B6B85]">Hier ontvang je om de dag je bericht.</p>
+        )}
       </div>
     </div>
   );
