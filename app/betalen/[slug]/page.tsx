@@ -103,6 +103,8 @@ function CheckoutForm({
   addOnSelected,
   onPayClick,
   onTermsLinkClick,
+  buttonBg,
+  buttonFg,
 }: {
   slug: string;
   buttonText?: string;
@@ -133,6 +135,8 @@ function CheckoutForm({
   addOnSelected?: boolean;
   onPayClick?: () => void;
   onTermsLinkClick?: () => void;
+  buttonBg?: string;
+  buttonFg?: string;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -332,7 +336,7 @@ function CheckoutForm({
           type="submit"
           disabled={submitting || !stripe || !elements}
           className={`w-full py-4 font-bold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed text-base ${toonAkkoord && !termsAccepted ? "opacity-60" : ""}`}
-          style={{ backgroundColor: "#F0B429", color: "#38465E" }}
+          style={{ backgroundColor: buttonBg || "#F0B429", color: buttonFg || "#38465E" }}
         >
           {submitting ? "Bezig met betalen…" : (buttonText || "Betalen")}
         </button>
@@ -767,6 +771,8 @@ export default function BetalenPage() {
         addOnSelected={addOnSelected}
         onPayClick={() => fireFunnel("pay_click")}
         onTermsLinkClick={() => fireFunnel("terms_click")}
+        buttonBg={(product as any).subscriptionType === "niet_alleen" ? "#9A5136" : undefined}
+        buttonFg={(product as any).subscriptionType === "niet_alleen" ? "#ffffff" : undefined}
       />
     </Elements>
   );

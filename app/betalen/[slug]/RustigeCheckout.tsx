@@ -81,7 +81,7 @@ function Alineas({ tekst, className }: { tekst?: string; className?: string }) {
   );
 }
 
-function Vinkjes({ items }: { items?: string[] }) {
+function Vinkjes({ items, accent = KLEUR.accent, accentZacht = KLEUR.accentZacht }: { items?: string[]; accent?: string; accentZacht?: string }) {
   if (!items?.length) return null;
   // Vinkjes als groep gecentreerd, items links uitgelijnd zodat ze onder elkaar
   // op één lijn beginnen.
@@ -90,9 +90,9 @@ function Vinkjes({ items }: { items?: string[] }) {
       <ul className="space-y-3 text-left">
         {items.map((b, i) => (
           <li key={i} className="flex items-start gap-3">
-            <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center mt-0.5" style={{ background: KLEUR.accentZacht }}>
+            <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center mt-0.5" style={{ background: accentZacht }}>
               <svg width="11" height="9" viewBox="0 0 10 8" fill="none">
-                <path d="M1 4l2.5 2.5L9 1" stroke={KLEUR.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M1 4l2.5 2.5L9 1" stroke={accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
             <span className="text-base leading-relaxed text-pretty" style={{ color: KLEUR.tekst }}>{b}</span>
@@ -134,6 +134,11 @@ export function RustigeCheckout({
   heroMedia?: ReactNode;
 }) {
   const rc = product.rustigeContent ?? {};
+  // Niet Alleen krijgt terracotta vinkjes (vaste merkkleur); andere producten
+  // houden de standaard (blauwe) accentkleur van de rustige layout.
+  const naTerracotta = (product as any).subscriptionType === "niet_alleen";
+  const vinkAccent = naTerracotta ? "#9A5136" : KLEUR.accent;
+  const vinkAccentZacht = naTerracotta ? "#f1e3dc" : KLEUR.accentZacht;
   // Geen standaardteksten: wat leeg is in de admin blijft leeg. Alleen knoplabels
   // en de prijs vallen terug op iets neutraals zodat knoppen niet leeg zijn.
   const hero = rc.hero ?? {};
@@ -176,7 +181,7 @@ export function RustigeCheckout({
             {hero.intro?.trim() && (
               <p className="text-base leading-relaxed text-pretty" style={{ color: KLEUR.tekst }}>{hero.intro}</p>
             )}
-            <Vinkjes items={hero.bullets} />
+            <Vinkjes items={hero.bullets} accent={vinkAccent} accentZacht={vinkAccentZacht} />
             {/* Bovenste prijs alleen op een volwaardige hero (met knop). Op een kale
                 checkout (hero-knop uit, zoals de €7-proef) staat de prijs al in het
                 overzicht onderaan, dus hier niet nog eens. */}
@@ -216,7 +221,7 @@ export function RustigeCheckout({
             </div>
           )}
           {wjk.bullets && wjk.bullets.length > 0 && (
-            <div><Vinkjes items={wjk.bullets} /></div>
+            <div><Vinkjes items={wjk.bullets} accent={vinkAccent} accentZacht={vinkAccentZacht} /></div>
           )}
         </section>
     ) : null,
@@ -231,7 +236,7 @@ export function RustigeCheckout({
           ) : null}
           <div className={`${FRAME} space-y-4`}>
             {herk.intro?.trim() && <p className="text-lg" style={{ color: KLEUR.titel }}>{herk.intro}</p>}
-            <Vinkjes items={herk.bullets} />
+            <Vinkjes items={herk.bullets} accent={vinkAccent} accentZacht={vinkAccentZacht} />
             {herk.slot?.trim() && <p className="text-lg leading-relaxed text-pretty pt-1" style={{ color: KLEUR.titel }}>{herk.slot}</p>}
           </div>
         </section>
@@ -252,7 +257,7 @@ export function RustigeCheckout({
     ) : null,
     veiligheid: heeftVeilig ? (
         <section className={`space-y-5 ${veilig.buttonEnabled === false || !veilig.buttonText?.trim() ? "-mb-8" : ""}`}>
-          <div className={FRAME}><Vinkjes items={veilig.bullets} /></div>
+          <div className={FRAME}><Vinkjes items={veilig.bullets} accent={vinkAccent} accentZacht={vinkAccentZacht} /></div>
           {veilig.buttonEnabled !== false && veilig.buttonText?.trim() && (
             <button
               type="button"
