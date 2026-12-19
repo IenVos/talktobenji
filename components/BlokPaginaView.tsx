@@ -586,7 +586,7 @@ function renderBlock(b: Block, key: string, href: (u?: string) => string) {
                   <cite className="q-cite">
                     {q.img
                       ? <img className="q-avatar" src={q.img} alt={q.bron || ""} />
-                      : q.bron && <span className="q-avatar q-initial">{q.bron.charAt(0)}</span>}
+                      : q.bron && <span className="q-avatar q-initial">{q.bron.trim().charAt(0)}</span>}
                     {q.bron}
                   </cite>
                 )}
