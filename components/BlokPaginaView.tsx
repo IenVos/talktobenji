@@ -566,7 +566,17 @@ function renderBlock(b: Block, key: string, href: (u?: string) => string) {
             </div>
           </div>
           {b.foto && <img className="ien-photo" src={b.foto} alt={b.titel || "Ien"} />}
-          {(b.paras || []).map((p: string, i: number) => <p key={i} className="lead"><Rich text={p} /></p>)}
+          {b.avatar && (b.paras || []).length > 0 ? (
+            <>
+              <div className="ien-intro">
+                <img className="ien-avatar" src={b.avatar} alt={b.titel || "Ien"} />
+                <p className="lead"><Rich text={b.paras[0]} /></p>
+              </div>
+              {(b.paras || []).slice(1).map((p: string, i: number) => <p key={i} className="lead"><Rich text={p} /></p>)}
+            </>
+          ) : (
+            (b.paras || []).map((p: string, i: number) => <p key={i} className="lead"><Rich text={p} /></p>)
+          )}
         </div>
       </section>
     );
