@@ -270,13 +270,13 @@ function renderBlock(b: Block, key: string, href: (u?: string) => string) {
           {(b.body || []).map((p: any, i: number) => (
             <p key={i} className={p.soort === "whisper" ? "whisper" : p.soort === "thought" ? "thought" : "lead"}><Rich text={p.tekst} /></p>
           ))}
-          <SecImg src={b.afbeelding} alt={b.titel1 || ""} />
           {b.ctaText && (
             <div className="cta-wrap">
               <a className="btn" href={href(b.ctaUrl)}>{b.ctaText} <span className="arrow">&rarr;</span></a>
               {b.micro && <p className="micro">{b.micro}</p>}
             </div>
           )}
+          <SecImg src={b.afbeelding} alt={b.titel1 || ""} />
           {b.facts && <p className="facts"><Rich text={b.facts} /></p>}
         </div>
       </div>
@@ -560,12 +560,12 @@ function renderBlock(b: Block, key: string, href: (u?: string) => string) {
       <section key={key} style={sectionStyle(b.achtergrond)}>
         <div className="wrap">
           <div className="ien-head">
-            {b.foto && <img className="ien-photo" src={b.foto} alt={b.titel || "Ien"} />}
             <div>
               {b.eyebrow && <p className="eyebrow">{b.eyebrow}</p>}
               {b.titel && <h2 className="sec-h">{b.titel}</h2>}
             </div>
           </div>
+          {b.foto && <img className="ien-photo" src={b.foto} alt={b.titel || "Ien"} />}
           {(b.paras || []).map((p: string, i: number) => <p key={i} className="lead"><Rich text={p} /></p>)}
         </div>
       </section>
@@ -584,7 +584,9 @@ function renderBlock(b: Block, key: string, href: (u?: string) => string) {
                 <p><Rich text={q.tekst} /></p>
                 {(q.bron || q.img) && (
                   <cite className="q-cite">
-                    {q.img && <img className="q-avatar" src={q.img} alt={q.bron || ""} />}
+                    {q.img
+                      ? <img className="q-avatar" src={q.img} alt={q.bron || ""} />
+                      : q.bron && <span className="q-avatar q-initial">{q.bron.charAt(0)}</span>}
                     {q.bron}
                   </cite>
                 )}
