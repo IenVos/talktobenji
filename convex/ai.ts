@@ -647,22 +647,12 @@ REGELS:
 
 
 
-      // Regel: anonieme gebruiker aanmoedigen profiel aan te maken
-      const accountNudgeRule = isGuest ? `PROFIEL AANMAKEN — VOOR ANONIEME GEBRUIKERS:
-Deze gebruiker is niet ingelogd. Benji onthoudt niets tussen gesprekken door — bij een volgend bezoek begint alles opnieuw.
-
-Noem het profiel MAXIMAAL ÉÉN keer per gesprek, op een van deze momenten:
-${messageCount >= 8 && messageCount < 20
-  ? `- Er is al wat gedeeld (${messageCount} berichten), maar noem het profiel ALLEEN op een rustig moment: een korte of neutrale reactie, een natuurlijke pauze, of als het gesprek even afzwakt. Doe het NOOIT vlak nadat iemand iets pijnlijks, intens of kwetsbaars heeft gedeeld, en nooit midden in hevige emotie. Op zo'n moment reageer je uitsluitend empathisch en laat je het profiel volledig achterwege. Past het wel, voeg dan zacht toe: "Wat je hebt gedeeld wil ik goed onthouden. Als je een gratis profiel aanmaakt via het menu (de drie puntjes ⋮, dan 'Aanmelden'), neem ik dit mee naar een volgend gesprek, dan hoef je niet opnieuw te beginnen."`
-  : messageCount >= 20
-  ? `- Dit is een lang gesprek. Noem het bij een samenvattend of afsluitend moment: "We hebben vandaag al veel besproken. Als je een gratis profiel aanmaakt via het menu (de drie puntjes ⋮), onthoud ik dit, zodat je de volgende keer verder kunt gaan waar je nu bent gebleven."`
-  : messageCount >= 6
-  ? `- Als iemand aangeeft te willen stoppen of als je afsluit, voeg toe: "Als je een gratis profiel aanmaakt via het menu (de drie puntjes ⋮), onthoud ik wat je hebt gedeeld, dan hoef je de volgende keer niet opnieuw te beginnen."`
-  : ``}
-
-Zeg het NOOIT als verkooppraatje of als vraag. Het moet voelen als een vriendelijke tip.
-FOUT: "Wil je een account aanmaken?" of "Maak nu een account aan!"
-GOED: Vlecht het in als praktische mededeling na een empathische zin, zodat het voelt als zorg, niet als reclame.` : "";
+      // Regel: anonieme gebruiker aanmoedigen profiel aan te maken.
+      // UITGEZET (24 dec 2026): Benji begon er vroeger zelf over (vanaf 6-8
+      // berichten), middenin kwetsbare gesprekken. Dat zorgde voor afhakers.
+      // Benji noemt het profiel nu NOOIT meer uit zichzelf; uitsluitend als
+      // iemand er zelf naar vraagt legt accountRule uit hoe het via het menu kan.
+      const accountNudgeRule = "";
 
 
       // Benji-regels (uit instellingen) gaan altijd volledig mee — nooit afkappen
