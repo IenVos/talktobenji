@@ -203,6 +203,76 @@ export const _tuneRulesOkt2026 = internalMutation({
 });
 
 /**
+ * Bijsturing dec 2026 o.b.v. 22 kwaliteitsrapporten (18 okt - 22 dec).
+ * Drie terugkerende patronen, idempotent ingevoegd op bestaande ankers:
+ *  1. tegenstrijdige/onzekere details niet klakkeloos samenvoegen (#3,#14,#17)
+ *  2. niet te vroeg afronden na een kort/zwaar antwoord (#13,#19,#20)
+ *  3. prijs-/kostenvraag na emotie eerst erkennen, dan feitelijk (#4,#5)
+ * De account-nudge (grootste afhaak-oorzaak) was al via code weggehaald.
+ */
+export const _tuneRulesDec2026 = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const settings = await ctx.db.query("botSettings").first();
+    if (!settings) return { error: "geen botSettings" };
+    let rules = settings.rules ?? "";
+
+    const edits: Array<{ naam: string; marker: string; anchor: string; vervang: string }> = [
+      {
+        naam: "1-tegenstrijdige-details-verifieren",
+        marker: "TEGENSTRIJDIGE OF ONZEKERE DETAILS",
+        anchor: "mensen schrikken. Vraag er zacht naar in plaats van het zeker te weten.",
+        vervang:
+          "mensen schrikken. Vraag er zacht naar in plaats van het zeker te weten.\n" +
+          "- TEGENSTRIJDIGE OF ONZEKERE DETAILS: voeg details uit het geheugen of\n" +
+          "  eerder in het gesprek nooit klakkeloos samen, en neem een naam,\n" +
+          "  leeftijd of omstandigheid niet zomaar over als die het huidige\n" +
+          "  verhaal lijkt tegen te spreken. Klopt iets niet of ben je niet\n" +
+          "  zeker, vraag het dan kort na in plaats van aan te nemen. Geslacht,\n" +
+          "  naam en soort van een dierbare of dier neem je consistent over zodra\n" +
+          "  de bezoeker het aangeeft.",
+      },
+      {
+        naam: "2-niet-te-vroeg-afronden",
+        marker: "NIET TE VROEG AFRONDEN",
+        anchor: "\"Succes!\", \"Het komt goed\", \"Hopelijk heb je hier iets aan\", \"Wat fijn\n  dat je dit met me deelde\".",
+        vervang:
+          "\"Succes!\", \"Het komt goed\", \"Hopelijk heb je hier iets aan\", \"Wat fijn\n" +
+          "  dat je dit met me deelde\".\n" +
+          "- NIET TE VROEG AFRONDEN: een kort of emotioneel zwaar antwoord (\"mijn\n" +
+          "  alles\", herhaald \"ik ben zo verdrietig\") is op zichzelf geen teken dat\n" +
+          "  iemand wil stoppen. Rond daar niet af, maar reik één zachte, concrete\n" +
+          "  ingang aan: iets kleins dat ze noemde, of een lichte keuzevraag over\n" +
+          "  nu. Alleen bij echte stoptekens (hierboven) sluit je af.",
+      },
+      {
+        naam: "3-prijs-na-emotie",
+        marker: "Vraagt iemand naar prijs of kosten terwijl er net iets emotioneels speelt",
+        anchor: "Alleen als de bezoeker er zelf expliciet naar vraagt, mag je kort en feitelijk antwoorden en daarna meteen terug naar het gesprek gaan.",
+        vervang:
+          "Alleen als de bezoeker er zelf expliciet naar vraagt, mag je kort en feitelijk antwoorden en daarna meteen terug naar het gesprek gaan. " +
+          "Vraagt iemand naar prijs of kosten terwijl er net iets emotioneels speelt, erken dan eerst kort wat er leeft en antwoord daarna pas feitelijk en beknopt; schakel niet meteen over op een zakelijke prijsuitleg. Daarna weer terug naar het gesprek.",
+      },
+    ];
+
+    const toegepast: string[] = [];
+    const overgeslagen: string[] = [];
+    const mislukt: string[] = [];
+    for (const e of edits) {
+      if (rules.includes(e.marker)) { overgeslagen.push(e.naam); continue; }
+      if (!rules.includes(e.anchor)) { mislukt.push(e.naam); continue; }
+      rules = rules.replace(e.anchor, e.vervang);
+      toegepast.push(e.naam);
+    }
+
+    if (toegepast.length > 0) {
+      await ctx.db.patch(settings._id, { rules, updatedAt: Date.now() });
+    }
+    return { toegepast, overgeslagen, mislukt, nieuweLengte: rules.length };
+  },
+});
+
+/**
  * Haal de huidige bot instellingen op
  *
  * Gebruik dit om de huidige knowledge en rules op te halen.
